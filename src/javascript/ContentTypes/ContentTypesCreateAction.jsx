@@ -7,8 +7,7 @@ import {Add, Button, Typography} from '@jahia/moonstone';
 import {CREATE_CONTENT_FOLDER, GET_CONTENT_FOLDER, GET_CREATABLE_TYPES, GET_NODES_OF_TYPES, GET_TYPE_PARENTS} from './ContentTypes.gql';
 import {foldersToEnsure, readCreatableTypeNames, siteContentsPath, typeFolderPath} from './ContentTypesCreate';
 import {TARGET_RESOLVING, TARGET_SINGLE, createRoute, parentTypeNames, targetsFrom} from './ContentTypesCreateTarget';
-import {needsFolders} from './ContentTypesLocation';
-import {ContentTypesLocationPicker} from './ContentTypesLocationPicker';
+import {ensureLocationPicker} from './ContentTypesLocationPickerConfig';
 import {NAMESPACE} from '../ContentTypes.register';
 import styles from './ContentTypes.module.scss';
 
@@ -36,15 +35,11 @@ const TOOLTIPS = {
 /**
  * Create a record of the type being listed.
  *
- * **Where it goes is asked, with the old answer offered.** A click opens the location picker on the
- * folder this module used to file into silently - named after the type, inside this module's own
- * folder under the site's content folder - with that folder selected. Confirming is the behaviour
- * this button always had, one keystroke further on; the rest of the site is there for the reader who
- * wants somewhere else. See ContentTypesLocationPicker, and ContentTypesCreate for why a path is
- * worth asking about at all.
- *
- * The two folders are still made on the way in, and only for that folder - see `needsFolders`. A
- * record filed anywhere else goes into a node that already exists.
+ * **Where it goes is asked, with the old answer offered.** A click opens Jahia's editorial picker
+ * (CE_API.openPicker) on the folder this module used to file into silently - named after the type,
+ * inside this module's own folder under the site's content folder - with that folder selected. That
+ * folder is made before the picker opens, since the picker shows only nodes that exist. A place that
+ * does not take the type is refused after the choice, and the picker reopens on it.
  *
  * **The creatable check is ours, and it has to be.** CE_API.create resolves what may be created at
  * the path it is given and then branches on one type and on several - and does nothing whatsoever
@@ -93,9 +88,8 @@ export const ContentTypesCreateAction = ({contentType, contentTypeLabel}) => {
     }), shallowEqual);
 
     const [isWorking, setIsWorking] = useState(false);
-    // 'failed', or nothing. There used to be a refusal here too - this type cannot be stored in a
-    // content folder - and it belongs to the picker now, which can say it about the one place the
-    // reader actually pointed at rather than about the type in general.
+    // {kind: 'failed'}, {kind: 'refused', path} for a picked place that does not take the type, or
+    // nothing.
     const [problem, setProblem] = useState(null);
 
     const folderPath = typeFolderPath(site, contentType);
@@ -154,13 +148,12 @@ export const ContentTypesCreateAction = ({contentType, contentTypeLabel}) => {
         targets
     });
 
-    const [isChoosing, setIsChoosing] = useState(false);
-
     const api = typeof window === 'undefined' ? null : window.CE_API;
 
-    // Nothing to offer without the editor that would do the creating. Drawn as nothing rather than as
-    // a disabled button: a control that can never become enabled only asks to be clicked.
-    if (!api?.create) {
+    // Nothing to offer without the editor that would do the creating, or the picker that asks where.
+    // Drawn as nothing rather than as a disabled button: a control that can never become enabled
+    // only asks to be clicked.
+    if (!api?.create || !api?.openPicker) {
         return null;
     }
 
@@ -215,71 +208,97 @@ export const ContentTypesCreateAction = ({contentType, contentTypeLabel}) => {
     };
 
     /**
-     * The convention folder, made on the way in.
-     *
-     * Reached only by confirming the picker on that folder, so the two it creates are made when
-     * somebody has actually chosen to put a record there - which is why neither a refusal nor a
-     * reader who picks somewhere else leaves an empty folder behind.
-     */
-    const createInFolder = async () => {
-        setIsWorking(true);
-        setProblem(null);
-
-        try {
-            await ensureFolders();
-            openEditor(folderPath);
-        } catch {
-            // The folder could not be made, or the question could not be asked. Either way there is
-            // no form coming, and saying so is better than a click that does nothing.
-            setProblem('failed');
-        } finally {
-            setIsWorking(false);
-        }
-    };
-
-    /**
-     * Where the picker opens, which is the module's old answer offered rather than imposed.
-     *
-     * The convention folder for a type that can live in one, which is nearly all of them. For a type
-     * that cannot, the one container its own kind already live in, where there is exactly one -
-     * that inference is no longer the whole mechanism, but it still knows the likeliest answer
-     * better than an empty selection does. Several candidates suggest nothing: which agency this
-     * estate belongs to is the question, and preselecting one of five is a guess wearing a default's
-     * clothes.
+     * Where the picker opens: the convention folder for a type that can live in one, which is nearly
+     * all of them. For a type that cannot, the one container its own kind already live in, where
+     * there is exactly one. Several candidates suggest nothing, so the picker opens unselected.
      */
     const defaultPath = isCreatable ?
         folderPath :
         (route.kind === TARGET_SINGLE ? route.target.path : null);
 
     /**
-     * What a click does: ask where the record goes.
+     * Whether the chosen place accepts the type - the question Content Editor will answer next.
      *
-     * Every type takes the same route now. The folder a record used to be filed into without a word
-     * is where the picker opens, so the reader who has no opinion confirms and is where they always
-     * were - and the one who does have an opinion is no longer filing their record somewhere they
-     * then have to find and move it out of.
+     * Asked after the choice because Jahia's picker selects by node type only and cannot disable
+     * its Select button per node.
      */
-    const create = () => {
-        setProblem(null);
-        setIsChoosing(true);
+    const acceptsType = async path => {
+        const {data} = await client.query({
+            query: GET_CREATABLE_TYPES,
+            variables: {
+                nodeTypes: [contentType],
+                includeSubTypes: false,
+                path,
+                uilang: uilang || 'en',
+                excludedNodeTypes: EXCLUDED_NODE_TYPES
+            },
+            fetchPolicy: 'network-only'
+        });
+
+        return readCreatableTypeNames(data).includes(contentType);
     };
 
     /**
-     * The chosen location, acted on.
+     * Jahia's own picker, the editorial one - pages, content folders and content lists - limited to
+     * the current site. See ensureLocationPicker.
      *
-     * The folders are made only for the convention folder, which is the only place this module ever
-     * creates - see `needsFolders`. Anywhere else was picked out of nodes that already exist, so
-     * there is nothing to make, and a reader who abandons the editor leaves nothing behind.
+     * A refused place reopens the picker on it, with the reason shown beside the button.
      */
-    const confirm = path => {
-        setIsChoosing(false);
+    const openPicker = value => {
+        api.openPicker({
+            type: ensureLocationPicker(),
+            site,
+            lang: language,
+            isMultiple: false,
+            ...(value ? {value} : {}),
+            setValue: nodes => {
+                const path = nodes?.[0]?.path;
+                if (path) {
+                    picked(path);
+                }
+            }
+        });
+    };
 
-        if (needsFolders(path, folderPath)) {
-            createInFolder();
-            return;
+    const picked = async path => {
+        setIsWorking(true);
+        try {
+            if (await acceptsType(path)) {
+                setProblem(null);
+                openEditor(path);
+            } else {
+                setProblem({kind: 'refused', path});
+                openPicker(path);
+            }
+        } catch {
+            setProblem({kind: 'failed'});
+        } finally {
+            setIsWorking(false);
+        }
+    };
+
+    /**
+     * What a click does: ask where the record goes, opening on the convention folder.
+     *
+     * That folder is made first, because the picker shows only nodes that exist. A reader who then
+     * picks elsewhere or cancels leaves it empty, which is the price of offering it pre-selected.
+     */
+    const create = async () => {
+        setProblem(null);
+
+        if (isCreatable) {
+            setIsWorking(true);
+            try {
+                await ensureFolders();
+            } catch {
+                setProblem({kind: 'failed'});
+                return;
+            } finally {
+                setIsWorking(false);
+            }
         }
 
-        openEditor(path);
+        openPicker(defaultPath);
     };
 
     return (
@@ -325,23 +344,10 @@ export const ContentTypesCreateAction = ({contentType, contentTypeLabel}) => {
                     variant="caption"
                     className={styles.createProblem}
                     data-sel-role="create-problem"
-                    data-sel-problem={problem}
+                    data-sel-problem={problem.kind}
                 >
-                    {t(`label.create.${problem}`, {path: folderPath})}
+                    {t(`label.create.${problem.kind}`, {type: contentTypeLabel, path: problem.path})}
                 </Typography>
-            )}
-
-            {isChoosing && (
-                <ContentTypesLocationPicker
-                    contentType={contentType}
-                    contentTypeLabel={contentTypeLabel}
-                    siteKey={site}
-                    language={language}
-                    uilang={uilang}
-                    defaultPath={defaultPath}
-                    onCancel={() => setIsChoosing(false)}
-                    onConfirm={confirm}
-                />
             )}
         </>
     );
