@@ -35,13 +35,12 @@
     <properties>
         <yarn.arguments>build:production</yarn.arguments>
         <!--
-            No version floor yet, deliberately. The side panel this module opens on a row needs
-            exports that jContent does not ship at the time of writing (Jahia/jcontent#2842), and
-            ContentTypesRoute feature-detects them so the module degrades to "no side panel" rather
-            than failing. Once that lands, pin the version that carries it -
-            `jcontent=<version>` - and the feature detection becomes a belt to that braces.
+            jContent 3.7.0 is the first to bring a shared Moonstone with DataTable, Pagination,
+            CustomDropdown and Thumbnail, which the module renders; with an older one the Content
+            Types screen fails to open. The side panel's exports are still feature-detected in
+            ContentTypesRoute (Jahia/jcontent#2842).
         -->
-        <jahia-depends>jcontent</jahia-depends>
+        <jahia-depends>jcontent=3.7</jahia-depends>
         <sonar.sources>src/javascript</sonar.sources>
     </properties>
 
