@@ -439,6 +439,10 @@
     color: var(--color-gray_dark40);
 }
 
+.settingsDescription {
+    color: var(--color-gray_dark60);
+}
+
 .message {
     padding: 16px;
 
@@ -483,13 +487,10 @@
 }
 
 
-/* The settings page uses the same grey ground and white surface as the listing (.contentArea and
-   .tablePaper). It grows with its content rather than scrolling inside itself. */
+/* Only the inset: the grey around the white surface is LayoutContent's own background. The
+   surface grows with its content rather than scrolling inside itself. */
 .settingsGround {
-    min-height: 100%;
     padding: var(--spacing-medium);
-
-    background-color: var(--color-gray_light);
 }
 
 .settingsPanel {

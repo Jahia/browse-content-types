@@ -217,11 +217,12 @@ export const ContentTypesSettingsPanel = () => {
 
     return (
         <LayoutContent
+            hasPadding={false}
             header={header}
             content={(
                 <div className={styles.settingsGround}>
                     <div className={styles.settingsPanel}>
-                        <Typography className={styles.subtitle} variant="caption">
+                        <Typography className={styles.settingsDescription} variant="caption">
                             {t('label.settings.description')}
                         </Typography>
 
