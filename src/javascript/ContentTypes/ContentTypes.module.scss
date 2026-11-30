@@ -526,7 +526,12 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+    box-sizing: border-box;
     width: 300px;
+    /* Moonstone's CustomDropdown caps its menu with an inline max-height and offers no prop to
+       change it. Taking that cap keeps the search and the footer, with Reset, inside the menu;
+       only the list scrolls. */
+    max-height: inherit;
     padding: 12px;
 }
 
@@ -536,9 +541,10 @@
 
 .columnsList {
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
     gap: 16px;
-    max-height: 340px;
+    min-height: 0;
 
     overflow-y: auto;
 }
@@ -613,6 +619,7 @@
 
 .columnsFooter {
     display: flex;
+    flex: 0 0 auto;
     align-items: center;
     gap: 8px;
     padding-top: 8px;
