@@ -217,16 +217,16 @@ export const ContentTypesSettingsPanel = () => {
 
     return (
         <LayoutContent
-            hasPadding
             header={header}
             content={(
-                <div className={styles.settingsPanel}>
-                    <Typography className={styles.subtitle} variant="caption">
-                        {t('label.settings.description')}
-                    </Typography>
+                <div className={styles.settingsGround}>
+                    <div className={styles.settingsPanel}>
+                        <Typography className={styles.subtitle} variant="caption">
+                            {t('label.settings.description')}
+                        </Typography>
 
-                    <div className={styles.settingsCategories}>
-                        {categories.map(category => {
+                        <div className={styles.settingsCategories}>
+                            {categories.map(category => {
                             const names = (category.children || []).map(child => child.name);
                             const checkedCount = names.filter(name => selected.includes(name)).length;
 
@@ -260,6 +260,7 @@ export const ContentTypesSettingsPanel = () => {
                                 </section>
                             );
                         })}
+                        </div>
                     </div>
                 </div>
             )}

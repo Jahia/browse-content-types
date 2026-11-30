@@ -483,10 +483,23 @@
 }
 
 
+/* The settings page uses the same grey ground and white surface as the listing (.contentArea and
+   .tablePaper). It grows with its content rather than scrolling inside itself. */
+.settingsGround {
+    min-height: 100%;
+    padding: var(--spacing-medium);
+
+    background-color: var(--color-gray_light);
+}
+
 .settingsPanel {
     display: flex;
     flex-direction: column;
     gap: 16px;
+    padding: var(--spacing-medium);
+
+    background-color: var(--color-light);
+    border-radius: 2px;
 }
 
 /* No height cap here on purpose: a fixed inner scroller inside an already scrollable page gives
