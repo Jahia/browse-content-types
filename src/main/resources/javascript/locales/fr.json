@@ -79,21 +79,14 @@
       "partial": "Tri effectué sur les {{count}} premiers enregistrements sur {{total}} – cette colonne est classée par ordre alphabétique dans votre navigateur, qui ne peut trier que ce qu'il a lu."
     },
     "create": {
-      "failed": "La fiche n’a pas pu être créée. Réessayez."
+      "failed": "La fiche n’a pas pu être créée. Réessayez.",
+      "refused": "Impossible de créer un(e) {{type}} dans {{path}}. Choisissez un autre emplacement."
     },
     "createTarget": {
       "resolving": "Recherche des emplacements possibles…"
     },
     "location": {
-      "title": "Nouveau {{type}}",
-      "explanation": "Choisissez où stocker ce {{type}}. Le dossier habituel de ce type est déjà sélectionné.",
-      "tooltip": "Choisir où créer un {{type}}",
-      "none": "Choisissez un emplacement.",
-      "checking": "Vérification de cet emplacement…",
-      "refused": "Un {{type}} ne peut pas être stocké ici. Choisissez un autre emplacement.",
-      "failed": "Les emplacements n’ont pas pu être lus. Fermez cette fenêtre et réessayez.",
-      "cancel": "Annuler",
-      "confirm": "Continuer"
+      "tooltip": "Choisir où créer un {{type}}"
     },
     "filters": {
       "operator": {

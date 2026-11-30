@@ -79,21 +79,14 @@
       "partial": "Sorted on the first {{count}} of {{total}} records - this column is put in alphabetical order in your browser, which can only order what it has read."
     },
     "create": {
-      "failed": "The record could not be created. Try again."
+      "failed": "The record could not be created. Try again.",
+      "refused": "A {{type}} cannot be created in {{path}}. Choose somewhere else."
     },
     "createTarget": {
       "resolving": "Working out where this can go…"
     },
     "location": {
-      "title": "New {{type}}",
-      "explanation": "Choose where to store this {{type}}. The folder this type normally uses is already selected.",
-      "tooltip": "Choose where to create a {{type}}",
-      "none": "Choose a location.",
-      "checking": "Checking this location…",
-      "refused": "A {{type}} cannot be stored here. Choose somewhere else.",
-      "failed": "The locations could not be read. Close this and try again.",
-      "cancel": "Cancel",
-      "confirm": "Continue"
+      "tooltip": "Choose where to create a {{type}}"
     },
     "filters": {
       "operator": {
