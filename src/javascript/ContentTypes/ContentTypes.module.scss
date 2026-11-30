@@ -482,16 +482,24 @@
     margin-top: 8px;
 }
 
-.dialogFooter {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+
+/* The settings page uses the same grey ground and white surface as the listing (.contentArea and
+   .tablePaper). It grows with its content rather than scrolling inside itself. */
+.settingsGround {
+    min-height: 100%;
+    padding: var(--spacing-medium);
+
+    background-color: var(--color-gray_light);
 }
 
 .settingsPanel {
     display: flex;
     flex-direction: column;
     gap: 16px;
+    padding: var(--spacing-medium);
+
+    background-color: var(--color-light);
+    border-radius: 2px;
 }
 
 /* No height cap here on purpose: a fixed inner scroller inside an already scrollable page gives
@@ -502,16 +510,6 @@
     gap: 16px;
 }
 
-.settingsPage {
-    display: flex;
-    flex: 1 1 0;
-    flex-direction: column;
-    gap: 16px;
-    min-height: 0;
-    padding: 24px;
-
-    overflow-y: auto;
-}
 
 .success {
     color: var(--color-success);
@@ -521,7 +519,7 @@
     color: var(--color-danger);
 }
 
-/* This one is a real popover, unlike .settingsPage: it is bounded by the viewport, so a bounded
+/* This one is a real popover, unlike the settings page: it is bounded by the viewport, so a bounded
    height with its own scroll is correct here rather than the mistake it would be on a full page. */
 .columnsPicker {
     display: flex;

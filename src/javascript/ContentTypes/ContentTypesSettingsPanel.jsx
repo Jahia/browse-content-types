@@ -2,7 +2,7 @@ import React, {useEffect, useMemo, useState} from 'react';
 import {useMutation, useQuery} from '@apollo/client';
 import {shallowEqual, useSelector} from 'react-redux';
 import {useTranslation} from 'react-i18next';
-import {Button, Checkbox, CheckboxItem, Loader, Typography} from '@jahia/moonstone';
+import {Button, Checkbox, CheckboxItem, Header, LayoutContent, Typography} from '@jahia/moonstone';
 import {GET_CONTENT_TYPE_TREE, GET_LISTED_TYPES, GET_SITE_CONTENT_TYPES, SET_LISTED_TYPES} from './ContentTypes.gql';
 import {useTypeCounts} from './useTypeCounts';
 import {NAMESPACE} from '../ContentTypes.register';
@@ -12,7 +12,7 @@ import styles from './ContentTypes.module.scss';
  * Chooses which content types the accordion lists, for everyone working on the site.
  *
  * Rendered as a page in Administration > site > Settings. It stays put after saving and confirms
- * in place, because there is nowhere to return to.
+ * in the header, because there is nowhere to return to.
  */
 export const ContentTypesSettingsPanel = () => {
     const {t} = useTranslation(NAMESPACE);
@@ -23,6 +23,8 @@ export const ContentTypesSettingsPanel = () => {
 
     const sitePath = `/sites/${site}`;
     const [selected, setSelected] = useState(null);
+    // What the server holds, as last loaded or saved: Save stays disabled while the boxes match it.
+    const [saved, setSaved] = useState(null);
     const [status, setStatus] = useState(null);
 
     // The complete list of what the site can hold.
@@ -111,9 +113,14 @@ export const ContentTypesSettingsPanel = () => {
     // reflect what is happening now rather than an empty slate.
     useEffect(() => {
         if (selected === null && allTypes.length > 0 && !current.loading) {
-            setSelected(stored?.length > 0 ? stored.filter(type => allTypes.includes(type)) : editorialTypes);
+            const initial = stored?.length > 0 ? stored.filter(type => allTypes.includes(type)) : editorialTypes;
+            setSelected(initial);
+            setSaved(initial);
         }
     }, [selected, allTypes, editorialTypes, stored, current.loading]);
+
+    const isDirty = selected !== null && saved !== null &&
+        (selected.length !== saved.length || selected.some(type => !saved.includes(type)));
 
     const update = updater => {
         setStatus(null);
@@ -140,9 +147,13 @@ export const ContentTypesSettingsPanel = () => {
         const isDefault = selected.length === editorialTypes.length &&
             selected.every(type => isEditorial.has(type));
 
+        const submitted = selected;
         setStatus(null);
-        save({variables: {sitePath, types: isDefault ? [] : selected}})
-            .then(() => setStatus('saved'))
+        save({variables: {sitePath, types: isDefault ? [] : submitted}})
+            .then(() => {
+                setSaved(submitted);
+                setStatus('saved');
+            })
             // Without this the save fails silently and nothing on screen changes, which reads as
             // a dead button rather than as a failure.
             .catch(() => setStatus('error'));
@@ -150,8 +161,37 @@ export const ContentTypesSettingsPanel = () => {
 
     const isLoading = available.loading || tree.loading || current.loading || selected === null;
 
+    const header = (
+        <Header
+            title={t('label.settings.title')}
+            toolbarLeft={!isLoading && (
+                <Typography
+                    className={styles[status === 'error' ? 'error' : (status === 'saved' ? 'success' : 'subtitle')]}
+                    variant="caption"
+                    weight={status ? 'bold' : 'default'}
+                    data-sel-role="settings-status"
+                >
+                    {status === 'saved' && t('label.settings.saved')}
+                    {status === 'error' && t('label.settings.saveError')}
+                    {!status && t('label.settings.selectedCount', {count: selected.length, total: allTypes.length})}
+                </Typography>
+            )}
+            mainActions={[
+                <Button key="save"
+                        size="big"
+                        color="accent"
+                        label={t('label.settings.save')}
+                        isDisabled={isLoading || isSaving || !isDirty}
+                        isLoading={isSaving}
+                        data-sel-role="settings-save"
+                        onClick={handleSave}
+                />
+            ]}
+        />
+    );
+
     if (isLoading) {
-        return <Loader size="big" classNameWrapper={styles.centered}/>;
+        return <LayoutContent isLoading header={header}/>;
     }
 
     /*
@@ -176,70 +216,55 @@ export const ContentTypesSettingsPanel = () => {
     };
 
     return (
-        <div className={styles.settingsPanel}>
-            <Typography className={styles.subtitle} variant="caption">
-                {t('label.settings.description')}
-            </Typography>
+        <LayoutContent
+            header={header}
+            content={(
+                <div className={styles.settingsGround}>
+                    <div className={styles.settingsPanel}>
+                        <Typography className={styles.subtitle} variant="caption">
+                            {t('label.settings.description')}
+                        </Typography>
 
-            <div className={styles.settingsCategories}>
-                {categories.map(category => {
-                    const names = (category.children || []).map(child => child.name);
-                    const checkedCount = names.filter(name => selected.includes(name)).length;
+                        <div className={styles.settingsCategories}>
+                            {categories.map(category => {
+                            const names = (category.children || []).map(child => child.name);
+                            const checkedCount = names.filter(name => selected.includes(name)).length;
 
-                    return (
-                        <section key={category.name} className={styles.category}>
-                            <div className={styles.categoryHeader}>
-                                <Checkbox
-                                    checked={names.length > 0 && checkedCount === names.length}
-                                    indeterminate={checkedCount > 0 && checkedCount < names.length}
-                                    data-sel-category={category.name}
-                                    onChange={(event, value, isChecked) => toggleCategory(category, isChecked)}
-                                />
-                                <Typography weight="bold">
-                                    {`${category.label} (${checkedCount}/${names.length})`}
-                                </Typography>
-                            </div>
-                            <div className={styles.categoryTypes}>
-                                {(category.children || []).map(child => (
-                                    <CheckboxItem key={child.name}
-                                                  id={`ct-${child.name}`}
-                                                  checked={selected.includes(child.name)}
-                                                  label={typeLabel(child)}
-                                                  description={child.name}
-                                                  className={counts.get(child.name) === 0 ? styles.typeUnused : undefined}
-                                                  data-sel-type={child.name}
-                                                  data-sel-count={counts.has(child.name) ? counts.get(child.name) : undefined}
-                                                  onChange={(event, value, isChecked) => toggleType(child.name, isChecked)}
-                                    />
-                                ))}
-                            </div>
-                        </section>
-                    );
-                })}
-            </div>
-
-            <footer className={styles.dialogFooter}>
-                <Typography
-                    className={styles[status === 'error' ? 'error' : (status === 'saved' ? 'success' : 'subtitle')]}
-                    variant="caption"
-                    weight={status ? 'bold' : 'default'}
-                    data-sel-role="settings-status"
-                >
-                    {status === 'saved' && t('label.settings.saved')}
-                    {status === 'error' && t('label.settings.saveError')}
-                    {!status && t('label.settings.selectedCount', {count: selected.length, total: allTypes.length})}
-                </Typography>
-                <div className={styles.toolBarSpacer}/>
-                <Button size="big"
-                        color="accent"
-                        label={t('label.settings.save')}
-                        isDisabled={isSaving}
-                        isLoading={isSaving}
-                        data-sel-role="settings-save"
-                        onClick={handleSave}
-                />
-            </footer>
-        </div>
+                            return (
+                                <section key={category.name} className={styles.category}>
+                                    <div className={styles.categoryHeader}>
+                                        <Checkbox
+                                            checked={names.length > 0 && checkedCount === names.length}
+                                            indeterminate={checkedCount > 0 && checkedCount < names.length}
+                                            data-sel-category={category.name}
+                                            onChange={(event, value, isChecked) => toggleCategory(category, isChecked)}
+                                        />
+                                        <Typography weight="bold">
+                                            {`${category.label} (${checkedCount}/${names.length})`}
+                                        </Typography>
+                                    </div>
+                                    <div className={styles.categoryTypes}>
+                                        {(category.children || []).map(child => (
+                                            <CheckboxItem key={child.name}
+                                                          id={`ct-${child.name}`}
+                                                          checked={selected.includes(child.name)}
+                                                          label={typeLabel(child)}
+                                                          description={child.name}
+                                                          className={counts.get(child.name) === 0 ? styles.typeUnused : undefined}
+                                                          data-sel-type={child.name}
+                                                          data-sel-count={counts.has(child.name) ? counts.get(child.name) : undefined}
+                                                          onChange={(event, value, isChecked) => toggleType(child.name, isChecked)}
+                                            />
+                                        ))}
+                                    </div>
+                                </section>
+                            );
+                        })}
+                        </div>
+                    </div>
+                </div>
+            )}
+        />
     );
 };
 
