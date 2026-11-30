@@ -482,11 +482,6 @@
     margin-top: 8px;
 }
 
-.dialogFooter {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
 
 .settingsPanel {
     display: flex;
@@ -502,16 +497,6 @@
     gap: 16px;
 }
 
-.settingsPage {
-    display: flex;
-    flex: 1 1 0;
-    flex-direction: column;
-    gap: 16px;
-    min-height: 0;
-    padding: 24px;
-
-    overflow-y: auto;
-}
 
 .success {
     color: var(--color-success);
@@ -521,7 +506,7 @@
     color: var(--color-danger);
 }
 
-/* This one is a real popover, unlike .settingsPage: it is bounded by the viewport, so a bounded
+/* This one is a real popover, unlike the settings page: it is bounded by the viewport, so a bounded
    height with its own scroll is correct here rather than the mistake it would be on a full page. */
 .columnsPicker {
     display: flex;
