@@ -8,7 +8,7 @@ import {defaultOperator, filterToConstraint} from '../filterConstraint';
 import {setFilterIn} from '../filterParams';
 import {collectionBarLabels, filterValueLabel} from './filterLabels';
 import {FilterSelector} from './FilterSelector';
-import styles from './FilterBar.scss';
+import styles from './FilterBar.module.scss';
 
 const sameFilter = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
 
