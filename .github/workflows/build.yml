@@ -18,7 +18,7 @@ jobs:
       # what runs in a release build rather than whatever the runner happens to ship.
       - uses: actions/setup-node@v4
         with:
-          node-version: '24.12.0'
+          node-version: '24.22.1'
           cache: yarn
 
       - run: yarn install --frozen-lockfile

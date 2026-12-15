@@ -30,7 +30,7 @@ as an OSGi bundle built by Maven.
 | Jahia | 8.2.0.0 or later |
 | jContent | 3.8.1 or later, the first with the side panel exports of [Jahia/jcontent#2842](https://github.com/Jahia/jcontent/pull/2842) (`jahia-depends`) |
 | app-shell | 4.0 or later, the first to load a module built with Vite |
-| Node / Yarn (dev) | v24.12.0 / v1.22.19 — the Maven build installs these itself |
+| Node / Yarn (dev) | v24.22.1 / v1.22.19 — the Maven build installs these itself |
 
 ## Permissions
 
