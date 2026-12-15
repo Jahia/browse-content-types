@@ -5,7 +5,7 @@ import * as moonstone from '@jahia/moonstone';
 import {NAMESPACE} from '../../../ContentTypes.register';
 import {FILTER_OPERATORS, MULTI_VALUE_OPERATORS, VALUELESS_OPERATORS, valuesOf} from '../filterConstraint';
 import {operatorLabel} from './filterLabels';
-import styles from './FilterBar.scss';
+import styles from './FilterBar.module.scss';
 
 const {CheckboxGroup, CheckboxItem, Dropdown, Input} = moonstone;
 // DateTimeInput comes with Moonstone 2.21. Before it, a date filter takes the date input of the browser
