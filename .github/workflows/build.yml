@@ -10,6 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The format check compares the pull request with its base.
+          fetch-depth: 0
 
       # The versions the Maven build installs through frontend-maven-plugin, so what runs here is
       # what runs in a release build rather than whatever the runner happens to ship.
@@ -23,6 +26,12 @@ jobs:
       # Lint before tests: it is the gate that was red on master with nothing to catch it, which is
       # the whole reason this workflow exists.
       - run: yarn lint
+
+      # dprint checks only the files that the pull request adds.
+      - if: github.event_name == 'pull_request'
+        run: yarn format:check
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
 
       - run: yarn test
 
