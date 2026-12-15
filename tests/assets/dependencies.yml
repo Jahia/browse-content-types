@@ -9,5 +9,5 @@
   autoStart: true
   uninstallPreviousVersion: true
 - installBundle:
-    - "mvn:org.jahia.modules/jcontent/3.7.2"
+    - "mvn:org.jahia.modules/jcontent/3.8.1"
   autoStart: true
