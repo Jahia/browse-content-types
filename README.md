@@ -29,6 +29,7 @@ as an OSGi bundle built by Maven.
 |---|---|
 | Jahia | 8.2.0.0 or later |
 | jContent | installed on the site (`jahia-depends`) |
+| app-shell | 4.0 or later, the first to load a module built with Vite |
 | Node / Yarn (dev) | v24.12.0 / v1.22.19 — the Maven build installs these itself |
 
 > **The side panel needs a jContent that exports it.** Those exports are added by
@@ -60,8 +61,8 @@ For the front-end alone, without Maven:
 
 ```bash
 yarn install
-yarn build                 # development build
-yarn build:production      # what the Maven build runs
+yarn build                 # what the Maven build runs
+yarn build:dev             # not minified, what `mvn -Pdev` runs
 yarn watch                 # rebuild on change
 ```
 
@@ -74,7 +75,7 @@ yarn lint                  # oxlint, with the rules of Jahia/jahia-dev; must be 
 yarn lint:fix
 ```
 
-`yarn lint`, `yarn test` and `yarn build:production` all run in CI on every push and pull request —
+`yarn lint`, `yarn test` and `yarn build` all run in CI on every push and pull request —
 see [`.github/workflows/build.yml`](.github/workflows/build.yml).
 
 ### End-to-end tests
