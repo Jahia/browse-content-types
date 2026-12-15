@@ -70,7 +70,7 @@ yarn watch                 # rebuild on change
 ```bash
 yarn test                  # jest, jsdom
 yarn tdd                   # jest --watch
-yarn lint                  # eslint; must be clean
+yarn lint                  # oxlint, with the rules of Jahia/jahia-dev; must be clean
 yarn lint:fix
 ```
 
