@@ -35,14 +35,13 @@
     <properties>
         <yarn.arguments>build</yarn.arguments>
         <!--
-            jContent 3.7.0 is the first to bring a shared Moonstone with DataTable, Pagination,
-            CustomDropdown and Thumbnail, which the module renders; with an older one the Content
-            Types screen fails to open. The side panel's exports are still feature-detected in
-            ContentTypesRoute (Jahia/jcontent#2842).
+            jContent 3.8.1 is the minimum. It brings the shared Moonstone with DataTable,
+            Pagination, CustomDropdown and Thumbnail, which the module renders, and it exports the
+            side panel that a row click opens (Jahia/jcontent#2842).
 
             app-shell 4.0 is the first to load a remote built with Vite.
         -->
-        <jahia-depends>jcontent=3.7,app-shell=4.0</jahia-depends>
+        <jahia-depends>jcontent=3.8.1,app-shell=4.0</jahia-depends>
         <sonar.sources>src/javascript</sonar.sources>
     </properties>
 

@@ -1,6 +1,6 @@
-directive @mapping(node: String, property: String, ignoreDefaultQueries: Boolean) on OBJECT | FIELD_DEFINITION
-
 directive @fetcher(name: String) on FIELD_DEFINITION
+
+directive @mapping(node: String, property: String, ignoreDefaultQueries: Boolean) on OBJECT | FIELD_DEFINITION
 
 """GraphQL representation of a Jahia ACL role"""
 type AclRole {
@@ -910,21 +910,19 @@ type GenericJCRNode implements JCRNode {
   isDisplayableNode: Boolean
 
   """
-  Returns the next available name for a node, appending if needed numbers.
+  Returns the details of the visibility conditions evaluation for the node.
   """
-  findAvailableNodeName(
-    """Node type used to generate the base name"""
-    nodeType: String
+  visibilityDetails: [VisibilityConditionEvaluationResult]
 
-    """Language used to resolve the node type label"""
-    language: String
-  ): String
+  """
+  Return if a node of type jnt:condition is matching for the current node.
+  """
+  isConditionMatching: Boolean
 
-  """Returns content history for the node"""
-  history: GqlContentHistory
-
-  """Returns edit lock status of the current node object"""
-  lockedAndCannotBeEdited: Boolean
+  """
+  Returns true if the node is visible according to the visibility conditions defined for its type.
+  """
+  isVisible: Boolean
 
   """Retrieve lock info of the current node"""
   lockInfo: LockInfo
@@ -942,21 +940,6 @@ type GenericJCRNode implements JCRNode {
   """Read work in progress information for a given node"""
   wipInfo: wipInfo
 
-  """
-  Returns the details of the visibility conditions evaluation for the node.
-  """
-  visibilityDetails: [VisibilityConditionEvaluationResult]
-
-  """
-  Return if a node of type jnt:condition is matching for the current node.
-  """
-  isConditionMatching: Boolean
-
-  """
-  Returns true if the node is visible according to the visibility conditions defined for its type.
-  """
-  isVisible: Boolean
-
   """Aggregated publication info about the JCR node"""
   aggregatedPublicationInfo(
     """Publication language"""
@@ -972,6 +955,38 @@ type GenericJCRNode implements JCRNode {
     """
     references: Boolean = false
   ): GqlPublicationInfo!
+
+  """
+  Returns true when the current user can move this node among its siblings
+  """
+  canBeReordered: Boolean
+
+  """
+  Returns the next available name for a node, appending if needed numbers.
+  """
+  findAvailableNodeName(
+    """Node type used to generate the base name"""
+    nodeType: String
+
+    """Language used to resolve the node type label"""
+    language: String
+  ): String
+
+  """
+  Returns the number of children that the ordering list of the edit form shows and that the current user cannot read. Returns 0 when the children of the node have no order, or when the current user cannot write the node.
+  """
+  hiddenChildrenCount: Int
+
+  """Returns content history for the node"""
+  history: GqlContentHistory
+
+  """
+  Returns true if the user has the component permission of the node's type, the same permission required to create content of this type
+  """
+  hasComponentPermission: Boolean
+
+  """Returns edit lock status of the current node object"""
+  lockedAndCannotBeEdited: Boolean
 
   """Returns a list of types allowed under the provided node"""
   allowedChildNodeTypes(
@@ -1799,7 +1814,9 @@ type GqlJContent {
     """fetching only the first certain number of nodes"""
     limit: Int
 
-    """Site key used to resolve site-scoped groups"""
+    """
+    Key of the site the search runs for. The caller needs jContent access to that site. Without a key, the search runs for the system site
+    """
     siteKey: String
 
     """
@@ -1819,7 +1836,15 @@ type GqlJContent {
 
     """Sort by GraphQL field values"""
     fieldSorter: InputFieldSorterInput
-  ): JCRNodeConnection
+  ): JContentPrincipalConnection
+
+  """
+  Tag manager queries for a site, requires the tagManager permission on the site
+  """
+  tagManager(
+    """The site key"""
+    siteKey: String!
+  ): JContentTagManager
 
   """
   Search users through Jahia user manager services. Provider-aware (incl. LDAP) and bounded by the configured jahiaJCRUserCountLimit, unlike a raw 'SELECT * FROM [jnt:user]' query.
@@ -1843,7 +1868,9 @@ type GqlJContent {
     """fetching only the first certain number of nodes"""
     limit: Int
 
-    """Site key used to resolve site-scoped users"""
+    """
+    Key of the site the search runs for. The caller needs jContent access to that site. Without a key, the search runs for the system site
+    """
     siteKey: String
 
     """
@@ -1852,7 +1879,7 @@ type GqlJContent {
     scopePath: String
 
     """
-    Search term matched against all user properties; blank lists everything (up to the count limit)
+    Search term; each of its words appears in the user name, display name, or a first or last name the caller may read. Blank lists everything (up to the count limit)
     """
     searchTerm: String
 
@@ -1863,7 +1890,7 @@ type GqlJContent {
 
     """Sort by GraphQL field values"""
     fieldSorter: InputFieldSorterInput
-  ): JCRNodeConnection
+  ): JContentPrincipalConnection
 }
 
 """jContent API"""
@@ -1881,6 +1908,14 @@ type GqlJContentMutations {
     """Site path"""
     sitePath: String!
   ): Boolean
+
+  """
+  Tag manager mutations for a site, requires the tagManager permission on the site
+  """
+  tagManager(
+    """The site key"""
+    siteKey: String!
+  ): JContentTagManagerMutation
 }
 
 type GqlJcrImageTransformMutation {
@@ -3517,21 +3552,19 @@ interface JCRNode {
   isDisplayableNode: Boolean
 
   """
-  Returns the next available name for a node, appending if needed numbers.
+  Returns the details of the visibility conditions evaluation for the node.
   """
-  findAvailableNodeName(
-    """Node type used to generate the base name"""
-    nodeType: String
+  visibilityDetails: [VisibilityConditionEvaluationResult]
 
-    """Language used to resolve the node type label"""
-    language: String
-  ): String
+  """
+  Return if a node of type jnt:condition is matching for the current node.
+  """
+  isConditionMatching: Boolean
 
-  """Returns content history for the node"""
-  history: GqlContentHistory
-
-  """Returns edit lock status of the current node object"""
-  lockedAndCannotBeEdited: Boolean
+  """
+  Returns true if the node is visible according to the visibility conditions defined for its type.
+  """
+  isVisible: Boolean
 
   """Retrieve lock info of the current node"""
   lockInfo: LockInfo
@@ -3549,21 +3582,6 @@ interface JCRNode {
   """Read work in progress information for a given node"""
   wipInfo: wipInfo
 
-  """
-  Returns the details of the visibility conditions evaluation for the node.
-  """
-  visibilityDetails: [VisibilityConditionEvaluationResult]
-
-  """
-  Return if a node of type jnt:condition is matching for the current node.
-  """
-  isConditionMatching: Boolean
-
-  """
-  Returns true if the node is visible according to the visibility conditions defined for its type.
-  """
-  isVisible: Boolean
-
   """Aggregated publication info about the JCR node"""
   aggregatedPublicationInfo(
     """Publication language"""
@@ -3579,6 +3597,38 @@ interface JCRNode {
     """
     references: Boolean = false
   ): GqlPublicationInfo!
+
+  """
+  Returns true when the current user can move this node among its siblings
+  """
+  canBeReordered: Boolean
+
+  """
+  Returns the next available name for a node, appending if needed numbers.
+  """
+  findAvailableNodeName(
+    """Node type used to generate the base name"""
+    nodeType: String
+
+    """Language used to resolve the node type label"""
+    language: String
+  ): String
+
+  """
+  Returns the number of children that the ordering list of the edit form shows and that the current user cannot read. Returns 0 when the children of the node have no order, or when the current user cannot write the node.
+  """
+  hiddenChildrenCount: Int
+
+  """Returns content history for the node"""
+  history: GqlContentHistory
+
+  """
+  Returns true if the user has the component permission of the node's type, the same permission required to create content of this type
+  """
+  hasComponentPermission: Boolean
+
+  """Returns edit lock status of the current node object"""
+  lockedAndCannotBeEdited: Boolean
 
   """Returns a list of types allowed under the provided node"""
   allowedChildNodeTypes(
@@ -3908,6 +3958,25 @@ type JCRNodeMutation {
 
   """Return zip mutation"""
   zip: ZipFileMutation
+
+  """
+  Reorders the children in the requested order. A child that the current user cannot move keeps its position, and the other children fill the remaining positions. Fails when the current user cannot write the node, or cannot read one of the children that the ordering list of the edit form shows.
+  """
+  reorderMovableChildren(
+    """Names of the children, in the requested order"""
+    names: [String]!
+  ): Boolean
+
+  """
+  Removes then adds mixin types on the current node, keeping the values of the properties the node still defines
+  """
+  switchMixins(
+    """The mixin type names to remove"""
+    remove: [String]!
+
+    """The mixin type names to add"""
+    add: [String]!
+  ): [String]
 
   """Unlock all nodes under the specified node"""
   clearAllLocks: Boolean
@@ -5043,21 +5112,19 @@ type JCRSite implements JCRNode {
   isDisplayableNode: Boolean
 
   """
-  Returns the next available name for a node, appending if needed numbers.
+  Returns the details of the visibility conditions evaluation for the node.
   """
-  findAvailableNodeName(
-    """Node type used to generate the base name"""
-    nodeType: String
+  visibilityDetails: [VisibilityConditionEvaluationResult]
 
-    """Language used to resolve the node type label"""
-    language: String
-  ): String
+  """
+  Return if a node of type jnt:condition is matching for the current node.
+  """
+  isConditionMatching: Boolean
 
-  """Returns content history for the node"""
-  history: GqlContentHistory
-
-  """Returns edit lock status of the current node object"""
-  lockedAndCannotBeEdited: Boolean
+  """
+  Returns true if the node is visible according to the visibility conditions defined for its type.
+  """
+  isVisible: Boolean
 
   """Retrieve lock info of the current node"""
   lockInfo: LockInfo
@@ -5075,21 +5142,6 @@ type JCRSite implements JCRNode {
   """Read work in progress information for a given node"""
   wipInfo: wipInfo
 
-  """
-  Returns the details of the visibility conditions evaluation for the node.
-  """
-  visibilityDetails: [VisibilityConditionEvaluationResult]
-
-  """
-  Return if a node of type jnt:condition is matching for the current node.
-  """
-  isConditionMatching: Boolean
-
-  """
-  Returns true if the node is visible according to the visibility conditions defined for its type.
-  """
-  isVisible: Boolean
-
   """Aggregated publication info about the JCR node"""
   aggregatedPublicationInfo(
     """Publication language"""
@@ -5105,6 +5157,38 @@ type JCRSite implements JCRNode {
     """
     references: Boolean = false
   ): GqlPublicationInfo!
+
+  """
+  Returns true when the current user can move this node among its siblings
+  """
+  canBeReordered: Boolean
+
+  """
+  Returns the next available name for a node, appending if needed numbers.
+  """
+  findAvailableNodeName(
+    """Node type used to generate the base name"""
+    nodeType: String
+
+    """Language used to resolve the node type label"""
+    language: String
+  ): String
+
+  """
+  Returns the number of children that the ordering list of the edit form shows and that the current user cannot read. Returns 0 when the children of the node have no order, or when the current user cannot write the node.
+  """
+  hiddenChildrenCount: Int
+
+  """Returns content history for the node"""
+  history: GqlContentHistory
+
+  """
+  Returns true if the user has the component permission of the node's type, the same permission required to create content of this type
+  """
+  hasComponentPermission: Boolean
+
+  """Returns edit lock status of the current node object"""
+  lockedAndCannotBeEdited: Boolean
 
   """Returns a list of types allowed under the provided node"""
   allowedChildNodeTypes(
@@ -5196,6 +5280,232 @@ type JCRTags {
     """Sort the tags by occurrences"""
     sortByCount: Boolean
   ): [JCRTag]
+}
+
+"""A managed tag"""
+type JContentManagedTag {
+  """The normalized tag name"""
+  name: String!
+
+  """How many content nodes use this tag"""
+  occurrences: Long!
+}
+
+"""A connection to a list of items."""
+type JContentManagedTagConnection {
+  """a list of nodes"""
+  nodes: [JContentManagedTag]
+
+  """a list of edges"""
+  edges: [JContentManagedTagEdge]
+
+  """details about this specific page"""
+  pageInfo: PageInfo!
+}
+
+"""An edge in a connection"""
+type JContentManagedTagEdge {
+  """The item at the end of the edge"""
+  node: JContentManagedTag
+
+  """cursor marks a unique position or index into the connection"""
+  cursor: String!
+
+  """index in the connection"""
+  index: Int
+}
+
+"""A user or a group listed by a principal search"""
+type JContentPrincipal {
+  """Displayable name of the principal"""
+  displayName(
+    """Language of the displayable name"""
+    language: String
+  ): String
+
+  """
+  First name of a user, when the user made it public or the caller may read it; null for a group
+  """
+  firstName: String
+
+  """
+  Last name of a user, when the user made it public or the caller may read it; null for a group
+  """
+  lastName: String
+
+  """Name of the principal"""
+  name: String
+
+  """Primary node type of the principal node: jnt:user or jnt:group"""
+  nodeTypeName: String
+
+  """Path of the principal node"""
+  path: String
+
+  """
+  Name of the provider that stores the principal: the folder it is mounted on under 'providers', or 'default'
+  """
+  provider: String
+
+  """Site the principal resolves to"""
+  site: JContentPrincipalSite
+
+  """Identifier of the principal node"""
+  uuid: String
+}
+
+"""A connection to a list of items."""
+type JContentPrincipalConnection {
+  """a list of nodes"""
+  nodes: [JContentPrincipal]
+
+  """a list of edges"""
+  edges: [JContentPrincipalEdge]
+
+  """details about this specific page"""
+  pageInfo: PageInfo!
+}
+
+"""An edge in a connection"""
+type JContentPrincipalEdge {
+  """The item at the end of the edge"""
+  node: JContentPrincipal
+
+  """cursor marks a unique position or index into the connection"""
+  cursor: String!
+
+  """index in the connection"""
+  index: Int
+}
+
+"""Site a principal resolves to"""
+type JContentPrincipalSite {
+  """Displayable name of the site"""
+  displayName: String
+
+  """Key of the site"""
+  siteKey: String
+}
+
+"""Tag manager queries for a site"""
+type JContentTagManager {
+  """List content items using a specific tag"""
+  taggedContent(
+    """fetching only nodes before this node (exclusive)"""
+    before: String
+
+    """fetching only nodes after this node (exclusive)"""
+    after: String
+
+    """fetching only the first certain number of nodes"""
+    first: Int
+
+    """fetching only the last certain number of nodes"""
+    last: Int
+
+    """fetching only nodes after this node (inclusive)"""
+    offset: Int
+
+    """fetching only the first certain number of nodes"""
+    limit: Int
+
+    """The tag to inspect"""
+    tag: String!
+  ): JCRNodeConnection
+
+  """List tags used under the site"""
+  tags(
+    """fetching only nodes before this node (exclusive)"""
+    before: String
+
+    """fetching only nodes after this node (exclusive)"""
+    after: String
+
+    """fetching only the first certain number of nodes"""
+    first: Int
+
+    """fetching only the last certain number of nodes"""
+    last: Int
+
+    """fetching only nodes after this node (inclusive)"""
+    offset: Int
+
+    """fetching only the first certain number of nodes"""
+    limit: Int
+
+    """Sort by graphQL fields values"""
+    fieldSorter: InputFieldSorterInput
+  ): JContentManagedTagConnection
+}
+
+"""Tag manager mutations for a site"""
+type JContentTagManagerMutation {
+  """Delete a tag from all tagged content under the site"""
+  deleteTag(
+    """The tag to delete"""
+    tag: String!
+  ): JContentTagMutationResult
+
+  """Delete a tag from a specific content item"""
+  deleteTagOnNode(
+    """The tag to delete"""
+    tag: String!
+
+    """The node identifier"""
+    nodeId: String!
+  ): JContentTagMutationResult
+
+  """Rename a tag on all tagged content under the site"""
+  renameTag(
+    """The tag to rename"""
+    tag: String!
+
+    """The new tag name"""
+    newName: String!
+  ): JContentTagMutationResult
+
+  """Rename a tag on a specific content item"""
+  renameTagOnNode(
+    """The tag to rename"""
+    tag: String!
+
+    """The new tag name"""
+    newName: String!
+
+    """The node identifier"""
+    nodeId: String!
+  ): JContentTagMutationResult
+}
+
+"""The result of a tag mutation"""
+type JContentTagMutationResult {
+  """The impacted node identifier when the mutation targets a specific node"""
+  nodeId: String
+
+  """The processed tag"""
+  tag: String!
+
+  """Per-workspace mutation results"""
+  workspaceResults: [JContentTagWorkspaceMutationResult]!
+}
+
+"""The result of a tag mutation for one workspace"""
+type JContentTagWorkspaceMutationResult {
+  """
+  Total number of nodes that failed to update in this workspace (may exceed the size of failedPaths)
+  """
+  failedCount: Int!
+
+  """
+  JCR paths of nodes that failed to update, capped at 10. Use a follow-up taggedContent query with these paths for full node details.
+  """
+  failedPaths: [String]!
+
+  """Number of nodes successfully updated in this workspace"""
+  processedCount: Int!
+
+  """The workspace that was updated"""
+  workspace: String!
 }
 
 type JWTToken {
@@ -6108,9 +6418,6 @@ type Query {
   """Tag Queries"""
   tag: JCRTags
 
-  """Main access field to the DX GraphQL Dashboard API"""
-  dashboard: GqlDashboard
-
   """JCR Queries"""
   jcr(
     """
@@ -6119,14 +6426,17 @@ type Query {
     workspace: Workspace = EDIT
   ): JCRQuery!
 
+  """Main access field to the DX GraphQL Dashboard API"""
+  dashboard: GqlDashboard
+
+  """Admin Queries"""
+  admin: AdminQuery!
+
   """Main access field to the DX GraphQL Form API"""
   forms: GqlEditorForms
 
   """Main access field to the jContent API"""
   jcontent: GqlJContent
-
-  """Admin Queries"""
-  admin: AdminQuery!
 
   """Get the current user"""
   currentUser: Current_32_user
@@ -7078,21 +7388,19 @@ type VanityUrl implements JCRNode {
   isDisplayableNode: Boolean
 
   """
-  Returns the next available name for a node, appending if needed numbers.
+  Returns the details of the visibility conditions evaluation for the node.
   """
-  findAvailableNodeName(
-    """Node type used to generate the base name"""
-    nodeType: String
+  visibilityDetails: [VisibilityConditionEvaluationResult]
 
-    """Language used to resolve the node type label"""
-    language: String
-  ): String
+  """
+  Return if a node of type jnt:condition is matching for the current node.
+  """
+  isConditionMatching: Boolean
 
-  """Returns content history for the node"""
-  history: GqlContentHistory
-
-  """Returns edit lock status of the current node object"""
-  lockedAndCannotBeEdited: Boolean
+  """
+  Returns true if the node is visible according to the visibility conditions defined for its type.
+  """
+  isVisible: Boolean
 
   """Retrieve lock info of the current node"""
   lockInfo: LockInfo
@@ -7110,21 +7418,6 @@ type VanityUrl implements JCRNode {
   """Read work in progress information for a given node"""
   wipInfo: wipInfo
 
-  """
-  Returns the details of the visibility conditions evaluation for the node.
-  """
-  visibilityDetails: [VisibilityConditionEvaluationResult]
-
-  """
-  Return if a node of type jnt:condition is matching for the current node.
-  """
-  isConditionMatching: Boolean
-
-  """
-  Returns true if the node is visible according to the visibility conditions defined for its type.
-  """
-  isVisible: Boolean
-
   """Aggregated publication info about the JCR node"""
   aggregatedPublicationInfo(
     """Publication language"""
@@ -7140,6 +7433,38 @@ type VanityUrl implements JCRNode {
     """
     references: Boolean = false
   ): GqlPublicationInfo!
+
+  """
+  Returns true when the current user can move this node among its siblings
+  """
+  canBeReordered: Boolean
+
+  """
+  Returns the next available name for a node, appending if needed numbers.
+  """
+  findAvailableNodeName(
+    """Node type used to generate the base name"""
+    nodeType: String
+
+    """Language used to resolve the node type label"""
+    language: String
+  ): String
+
+  """
+  Returns the number of children that the ordering list of the edit form shows and that the current user cannot read. Returns 0 when the children of the node have no order, or when the current user cannot write the node.
+  """
+  hiddenChildrenCount: Int
+
+  """Returns content history for the node"""
+  history: GqlContentHistory
+
+  """
+  Returns true if the user has the component permission of the node's type, the same permission required to create content of this type
+  """
+  hasComponentPermission: Boolean
+
+  """Returns edit lock status of the current node object"""
+  lockedAndCannotBeEdited: Boolean
 
   """Returns a list of types allowed under the provided node"""
   allowedChildNodeTypes(
