@@ -1,5 +1,4 @@
 import React, {useState} from 'react';
-import PropTypes from 'prop-types';
 import {useTranslation} from 'react-i18next';
 import {shallowEqual, useSelector} from 'react-redux';
 import {useApolloClient, useQuery} from '@apollo/client';
@@ -30,6 +29,17 @@ const EXCLUDED_NODE_TYPES = ['jmix:studioOnly', 'jmix:hiddenType'];
 const TOOLTIPS = {
     resolving: 'label.createTarget.resolving',
     ready: 'label.location.tooltip'
+};
+
+type ContentTypesCreateActionProps = {
+    /** The type being listed, which is the type that gets created. */
+    contentType: string;
+    /**
+     * The same type as the heading names it - its display name, falling back to the type name. Only
+     * the button says it; everything else here works from `contentType`, the name being a label and
+     * not an identifier.
+     */
+    contentTypeLabel: string;
 };
 
 /**
@@ -78,7 +88,7 @@ const TOOLTIPS = {
  * rather than published API - so, as with the selector types the bulk dialog borrows, its absence is
  * something to say rather than to crash on.
  */
-export const ContentTypesCreateAction = ({contentType, contentTypeLabel}) => {
+export const ContentTypesCreateAction = ({contentType, contentTypeLabel}: ContentTypesCreateActionProps) => {
     const {t} = useTranslation(NAMESPACE);
     const client = useApolloClient();
     const {site, language, uilang} = useSelector(state => ({
@@ -353,15 +363,5 @@ export const ContentTypesCreateAction = ({contentType, contentTypeLabel}) => {
     );
 };
 
-ContentTypesCreateAction.propTypes = {
-    /** The type being listed, which is the type that gets created. */
-    contentType: PropTypes.string.isRequired,
-    /**
-     * The same type as the heading names it - its display name, falling back to the type name. Only
-     * the button says it; everything else here works from `contentType`, the name being a label and
-     * not an identifier.
-     */
-    contentTypeLabel: PropTypes.string.isRequired
-};
 
 export default ContentTypesCreateAction;

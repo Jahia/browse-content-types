@@ -87,6 +87,14 @@ const FILTER_TYPES_BY_REQUIRED_TYPE = {
  * against jnt:location, jnt:news, jnt:person, jnt:event and the test type: every one of them keeps
  * exactly the columns it had, and jnt:location gains the seven it was missing.
  */
+/** A column of the table, as the columns picker offers it. Its other fields depend on where it comes from. */
+export type ColumnField = {
+    key: string;
+    label: string;
+    isDynamic?: boolean;
+    notSelectableReason?: string;
+} & Record<string, any>;
+
 export const isTypeOwnProperty = definition => !String(definition.name || '').startsWith('jcr:');
 
 export const COMMON_FIELDS = [

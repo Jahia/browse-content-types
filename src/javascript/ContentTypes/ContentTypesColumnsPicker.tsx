@@ -1,9 +1,21 @@
 import React, {useState} from 'react';
-import PropTypes from 'prop-types';
 import {useTranslation} from 'react-i18next';
 import {Button, CheckboxItem, ChevronDown, ChevronUp, SearchInput, Typography} from '@jahia/moonstone';
 import {NAMESPACE} from '../ContentTypes.register';
 import styles from './ContentTypes.module.scss';
+import type {ColumnField} from './useContentTypeColumns';
+
+type ContentTypesColumnsPickerProps = {
+    lockedLabel: string;
+    availableFields: ColumnField[];
+    visibleFields: ColumnField[];
+    toggleField: (key: string) => void;
+    moveField: (key: string, direction: number) => void;
+    resetToDefaults: () => void;
+    /** What the footer says becomes of a change, and what the way back is called. */
+    footerNoteKey?: string;
+    resetLabelKey?: string;
+};
 
 /**
  * The content of the columns dropdown: a search box, the columns currently shown, and the ones that
@@ -28,7 +40,7 @@ export const ContentTypesColumnsPicker = ({
     // choice anyone is currently making - kept because a second host is exactly what they are for.
     footerNoteKey = 'label.columns.autoSaved',
     resetLabelKey = 'label.columns.reset'
-}) => {
+}: ContentTypesColumnsPickerProps) => {
     const {t} = useTranslation(NAMESPACE);
     const [filter, setFilter] = useState('');
 
@@ -205,16 +217,5 @@ export const ContentTypesColumnsPicker = ({
     );
 };
 
-ContentTypesColumnsPicker.propTypes = {
-    lockedLabel: PropTypes.string.isRequired,
-    availableFields: PropTypes.array.isRequired,
-    visibleFields: PropTypes.array.isRequired,
-    toggleField: PropTypes.func.isRequired,
-    moveField: PropTypes.func.isRequired,
-    resetToDefaults: PropTypes.func.isRequired,
-    /** What the footer says becomes of a change, and what the way back is called. */
-    footerNoteKey: PropTypes.string,
-    resetLabelKey: PropTypes.string
-};
 
 export default ContentTypesColumnsPicker;

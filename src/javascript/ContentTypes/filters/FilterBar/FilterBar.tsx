@@ -1,5 +1,4 @@
 import React, {useCallback, useMemo, useRef, useState} from 'react';
-import PropTypes from 'prop-types';
 import clsx from 'clsx';
 import {useTranslation} from 'react-i18next';
 import {CollectionBar} from '../../../vendor/moonstone/CollectionBar';
@@ -9,6 +8,7 @@ import {setFilterIn} from '../filterParams';
 import {collectionBarLabels, filterValueLabel} from './filterLabels';
 import {FilterSelector} from './FilterSelector';
 import styles from './FilterBar.module.scss';
+import type {Filter, FilterField} from '../filters.types';
 
 const sameFilter = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
 
@@ -16,12 +16,22 @@ const draftOf = (field, filter) => (filter ?
     {operator: filter.operator, ...(filter.value !== undefined && {value: filter.value})} :
     {operator: defaultOperator(field.kind)});
 
+type FilterBarProps = {
+    /** The fields, each with the title of its group in the Add filter menu. */
+    fields: (FilterField & {group?: string})[];
+    filters?: Filter[];
+    onChange: (filters: Filter[]) => void;
+    defaultFields?: string[];
+    isDisabled?: boolean;
+    className?: string;
+};
+
 /**
  * The filters of the list, on Moonstone CollectionBar, in a row below the toolbar of the Header.
  * The bar is controlled: `filters` holds the active filters, and `onChange` gets the new list.
  * It holds a draft for each open selector. The Filter button and Enter apply the draft, and the other ways to close the selector discard it.
  */
-export const FilterBar = ({fields, filters = [], onChange, defaultFields = [], isDisabled = false, className, ...props}) => {
+export const FilterBar = ({fields, filters = [], onChange, defaultFields = [], isDisabled = false, className, ...props}: FilterBarProps) => {
     const {t} = useTranslation(NAMESPACE);
     const [drafts, setDrafts] = useState({});
     const draftsRef = useRef(drafts);
@@ -111,25 +121,3 @@ export const FilterBar = ({fields, filters = [], onChange, defaultFields = [], i
     );
 };
 
-FilterBar.propTypes = {
-    fields: PropTypes.arrayOf(PropTypes.shape({
-        key: PropTypes.string.isRequired,
-        label: PropTypes.string.isRequired,
-        kind: PropTypes.oneOf(['text', 'number', 'date', 'boolean', 'choice', 'media']).isRequired,
-        property: PropTypes.string.isRequired,
-        multiple: PropTypes.bool,
-        options: PropTypes.arrayOf(PropTypes.shape({value: PropTypes.string, label: PropTypes.string})),
-        looseSeparators: PropTypes.bool,
-        // The title of the group of the field in the Add filter menu
-        group: PropTypes.string
-    })).isRequired,
-    filters: PropTypes.arrayOf(PropTypes.shape({
-        field: PropTypes.string.isRequired,
-        operator: PropTypes.string.isRequired,
-        value: PropTypes.oneOfType([PropTypes.string, PropTypes.arrayOf(PropTypes.string)])
-    })),
-    onChange: PropTypes.func.isRequired,
-    defaultFields: PropTypes.arrayOf(PropTypes.string),
-    isDisabled: PropTypes.bool,
-    className: PropTypes.string
-};

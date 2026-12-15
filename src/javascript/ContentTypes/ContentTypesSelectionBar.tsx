@@ -1,11 +1,11 @@
 import React, {useMemo} from 'react';
-import PropTypes from 'prop-types';
 import {useTranslation} from 'react-i18next';
 import {Button, ButtonGroup, Cancel, ChevronDown, Separator, Typography} from '@jahia/moonstone';
 import {DisplayAction, DisplayActions} from '@jahia/ui-extender';
 import {ButtonRenderer, ButtonRendererNoLabel, ButtonRendererShortLabel} from '@jahia/jcontent';
 import {NAMESPACE} from '../ContentTypes.register';
 import styles from './ContentTypes.module.scss';
+import type {ContentTypesRow} from './ContentTypesRecordQuery';
 
 /**
  * Whether the selection publishes as it stands, or has to take its subtree with it.
@@ -19,6 +19,13 @@ import styles from './ContentTypes.module.scss';
 const publishActionFor = nodes => (
     nodes.every(node => node.isPage || !node.isFolder) ? 'publish' : 'publishAll'
 );
+
+type ContentTypesSelectionBarProps = {
+    /** The rows currently ticked, in the shape the table fetched them. Never empty: the bar is not
+     *  rendered without a selection, and the publish choice below has no answer for no rows. */
+    nodes: ContentTypesRow[];
+    onClear: () => void;
+};
 
 /**
  * What can be done to the rows currently ticked.
@@ -35,7 +42,7 @@ const publishActionFor = nodes => (
  * given the rows as the table was showing them, because exporting the table meant exporting it as
  * displayed. Nothing asks for that any more.
  */
-export const ContentTypesSelectionBar = ({nodes, onClear}) => {
+export const ContentTypesSelectionBar = ({nodes, onClear}: ContentTypesSelectionBarProps) => {
     const {t} = useTranslation(NAMESPACE);
 
     // Every action branches on which of these two it was handed: a single `path` for one row, or
@@ -118,11 +125,5 @@ export const ContentTypesSelectionBar = ({nodes, onClear}) => {
     );
 };
 
-ContentTypesSelectionBar.propTypes = {
-    /** The rows currently ticked, in the shape the table fetched them. Never empty: the bar is not
-     *  rendered without a selection, and the publish choice below has no answer for no rows. */
-    nodes: PropTypes.array.isRequired,
-    onClear: PropTypes.func.isRequired
-};
 
 export default ContentTypesSelectionBar;

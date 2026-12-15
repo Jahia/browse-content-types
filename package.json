@@ -10,6 +10,7 @@
     "watch": "vite build --watch",
     "test": "vitest run",
     "tdd": "vitest",
+    "typecheck": "tsc",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix"
   },
@@ -39,16 +40,18 @@
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "6.9.1",
     "@testing-library/react": "^16.1.0",
+    "@types/react": "~18.3",
+    "@types/react-dom": "~18.3",
     "clsx": "^2.1.1",
     "i18next": "23.16.8",
     "jsdom": "^31.3.0",
     "oxlint": "^1.98.0",
-    "prop-types": "^15.8.1",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "react-i18next": "15.7.4",
     "react-redux": "9.3.0",
     "sass-embedded": "^1.109.0",
+    "typescript": "~5.9.3",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
   }

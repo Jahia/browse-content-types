@@ -71,6 +71,7 @@ yarn watch                 # rebuild on change
 ```bash
 yarn test                  # vitest, jsdom
 yarn tdd                   # vitest, in watch mode
+yarn typecheck             # tsc, strict: a count of errors to bring down, not a gate
 yarn lint                  # oxlint, with the rules of Jahia/jahia-dev; must be clean
 yarn lint:fix
 ```
@@ -95,15 +96,15 @@ JAHIA_URL=http://localhost:8080 SUPER_USER_PASSWORD=root1234 yarn e2e:ci
 
 | Path | What it holds |
 |---|---|
-| `src/javascript/init.js` | the module's federated entry; registers on `jahiaApp-init:60` |
-| `src/javascript/ContentTypes.register.js` | loads translations, then registers accordion, settings and action overrides |
-| `src/javascript/ContentTypes/*.jsx` | the components — route, table, tree, pickers, toolbar |
-| `src/javascript/ContentTypes/*.js` | the rules, free of React and Apollo, each with a `.spec.js` |
+| `src/javascript/init.ts` | the module's federated entry; registers on `jahiaApp-init:60` |
+| `src/javascript/ContentTypes.register.ts` | loads translations, then registers accordion, settings and action overrides |
+| `src/javascript/ContentTypes/*.tsx` | the components — route, table, tree, pickers, toolbar |
+| `src/javascript/ContentTypes/*.ts` | the rules, free of React and Apollo, each with a `.spec.ts` |
 | `src/main/resources/META-INF/definitions.cnd` | the `ct:` node types |
 | `src/main/import/` | permissions and roles |
 
-The `.js` modules are where the decisions live and are tested directly; the `.jsx` files are the
-wiring around them. If you are adding logic, put it in a `.js` sibling and test it there.
+The `.ts` modules are where the decisions live and are tested directly; the `.tsx` files are the
+wiring around them. If you are adding logic, put it in a `.ts` sibling and test it there.
 
 ## Held-back features
 
