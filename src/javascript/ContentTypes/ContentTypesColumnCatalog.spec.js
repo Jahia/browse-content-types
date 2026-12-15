@@ -1,3 +1,4 @@
+import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {
     aliasFor,
     clearStoredKeys,
@@ -141,7 +142,7 @@ describe('ContentTypesColumnCatalog', () => {
         });
 
         it('falls back when storage cannot be read at all, the way a private window refuses', () => {
-            const getItem = jest.spyOn(Storage.prototype, 'getItem')
+            const getItem = vi.spyOn(Storage.prototype, 'getItem')
                 .mockImplementation(() => {
                     throw new Error('SecurityError');
                 });
@@ -169,7 +170,7 @@ describe('ContentTypesColumnCatalog', () => {
         });
 
         it('applies the change even when it cannot be remembered', () => {
-            const setItem = jest.spyOn(Storage.prototype, 'setItem')
+            const setItem = vi.spyOn(Storage.prototype, 'setItem')
                 .mockImplementation(() => {
                     throw new Error('QuotaExceededError');
                 });

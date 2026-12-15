@@ -1,3 +1,4 @@
+import {describe, expect, it} from 'vitest';
 import {WIDE_COMMON_FIELDS, columnWidthFor, commonColumnWidth} from './ContentTypesColumnWidth';
 
 /**

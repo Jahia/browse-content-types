@@ -1,3 +1,4 @@
+import {describe, expect, it} from 'vitest';
 import {siteRelativePath} from './ContentTypesPaths';
 
 describe('siteRelativePath', () => {

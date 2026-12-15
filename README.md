@@ -68,8 +68,8 @@ yarn watch                 # rebuild on change
 ## Developing
 
 ```bash
-yarn test                  # jest, jsdom
-yarn tdd                   # jest --watch
+yarn test                  # vitest, jsdom
+yarn tdd                   # vitest, in watch mode
 yarn lint                  # oxlint, with the rules of Jahia/jahia-dev; must be clean
 yarn lint:fix
 ```

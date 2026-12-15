@@ -1,3 +1,4 @@
+import {describe, expect, it} from 'vitest';
 import {print, visit} from 'graphql';
 import {buildRecordQuery} from './ContentTypesRecordQuery';
 

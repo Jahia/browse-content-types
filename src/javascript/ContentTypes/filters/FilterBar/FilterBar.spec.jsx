@@ -1,12 +1,12 @@
+import {describe, expect, it, vi} from 'vitest';
 import React from 'react';
 import {fireEvent, render, screen} from '@testing-library/react';
-import '@testing-library/jest-dom';
 import {FilterBar} from './FilterBar';
 
-jest.mock('@jahia/jcontent', () => ({}), {virtual: true});
+vi.mock('@jahia/jcontent', () => ({}));
 
 // The label is the last segment of the key, and `{{name}}` stays for CollectionBar to fill
-jest.mock('react-i18next', () => ({
+vi.mock('react-i18next', () => ({
     useTranslation: () => ({
         t: (key, options) => {
             const last = (Array.isArray(key) ? key[0] : key).split('.').pop();
@@ -31,7 +31,7 @@ global.ResizeObserver = class {
 };
 
 const renderBar = props => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     render(<FilterBar fields={fields} defaultFields={['std:lastModified', 'std:createdBy']} onChange={onChange} {...props}/>);
     return onChange;
 };
@@ -67,7 +67,7 @@ describe('FilterBar', () => {
 
     it('shows the group of each field as a title in the Add filter menu', () => {
         const grouped = fields.map(field => ({...field, group: field.key.startsWith('prop:') ? 'Type-specific' : 'Common'}));
-        render(<FilterBar fields={grouped} filters={[]} defaultFields={[]} onChange={jest.fn()}/>);
+        render(<FilterBar fields={grouped} filters={[]} defaultFields={[]} onChange={vi.fn()}/>);
         fireEvent.click(screen.getByRole('button', {name: /addFilter/}));
         const items = [...document.querySelectorAll('.moonstone-collectionBar_addFilterMenu li')].map(item => item.textContent);
         expect(items).toEqual(['Common', 'Name', 'Last modified', 'Created by', 'Type-specific', 'Price']);
@@ -85,7 +85,7 @@ describe('FilterBar', () => {
         const type = {key: 'prop:type', label: 'Type', kind: 'choice', property: 'type', options: [
             {value: 'house', label: 'House'}, {value: 'apartment', label: 'Apartment'}, {value: 'building', label: 'Building'}
         ]};
-        const onChange = jest.fn();
+        const onChange = vi.fn();
         render(<FilterBar fields={[type]} filters={[]} defaultFields={['prop:type']} onChange={onChange}/>);
         fireEvent.click(screen.getByRole('button', {name: /Type/}));
         fireEvent.click(screen.getByRole('checkbox', {name: 'Apartment'}));
@@ -97,7 +97,7 @@ describe('FilterBar', () => {
 
     it('searches the values of a long choice', () => {
         const options = Array.from({length: 15}, (_, index) => ({value: `v${index}`, label: `Value ${index}`}));
-        render(<FilterBar fields={[{key: 'prop:c', label: 'Country', kind: 'choice', property: 'c', options}]} filters={[]} defaultFields={['prop:c']} onChange={jest.fn()}/>);
+        render(<FilterBar fields={[{key: 'prop:c', label: 'Country', kind: 'choice', property: 'c', options}]} filters={[]} defaultFields={['prop:c']} onChange={vi.fn()}/>);
         fireEvent.click(screen.getByRole('button', {name: /Country/}));
         expect(screen.getAllByRole('checkbox')).toHaveLength(15);
         fireEvent.change(screen.getByLabelText('searchValues'), {target: {value: 'Value 1'}});

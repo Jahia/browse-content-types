@@ -1,3 +1,4 @@
+import {describe, expect, it} from 'vitest';
 import {STANDARD_FILTER_FIELDS, buildFilterFields, formFieldsOf, isMediaReference, propertyToFilterField} from './filterFields';
 import type {FormField, PropertyDefinition} from './filterFields';
 
