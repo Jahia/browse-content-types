@@ -1,6 +1,5 @@
 import React, {useState} from 'react';
 import {createPortal} from 'react-dom';
-import PropTypes from 'prop-types';
 import styles from './ContentTypes.module.scss';
 
 // Far enough from the pointer not to sit under it, close enough to read as belonging to the cell.
@@ -15,6 +14,14 @@ const OFFSET_PX = 16;
  * to the near side slightly earlier than it had to, and never off the screen.
  */
 const PREVIEW_PX = 260;
+
+type ContentTypesThumbnailPreviewProps = {
+    /** The rendition to draw. Nothing is drawn without one. */
+    src?: string;
+    alt?: string;
+    /** Where the pointer is, in viewport coordinates. Null whenever the pointer is not over the cell. */
+    at?: {x: number; y: number} | null;
+};
 
 /**
  * The referenced image at a size worth looking at, following the pointer while it is over the cell.
@@ -31,7 +38,7 @@ const PREVIEW_PX = 260;
  * larger `thumbnail2` may not exist yet for a freshly uploaded image even though the small one
  * does. A broken image is worse than no preview, and the thumbnail in the cell is unaffected.
  */
-export const ContentTypesThumbnailPreview = ({src, alt, at}) => {
+export const ContentTypesThumbnailPreview = ({src, alt, at}: ContentTypesThumbnailPreviewProps) => {
     const [hasFailed, setHasFailed] = useState(false);
 
     if (hasFailed || !at || !src) {
@@ -53,12 +60,5 @@ export const ContentTypesThumbnailPreview = ({src, alt, at}) => {
     );
 };
 
-ContentTypesThumbnailPreview.propTypes = {
-    /** The rendition to draw. Nothing is drawn without one. */
-    src: PropTypes.string,
-    alt: PropTypes.string,
-    /** Where the pointer is, in viewport coordinates. Null whenever the pointer is not over the cell. */
-    at: PropTypes.shape({x: PropTypes.number, y: PropTypes.number})
-};
 
 export default ContentTypesThumbnailPreview;

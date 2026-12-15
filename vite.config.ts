@@ -12,7 +12,7 @@ export default defineConfig(({ mode }) => ({
       // The key of the former webpack build. A name equal to the name of the Jahia module
       // blocks the rendering of the UI, as quick-find and site-history found.
       name: "browseContentTypes",
-      exposes: { "./init": "./src/javascript/init.js" },
+      exposes: { "./init": "./src/javascript/init.ts" },
     }),
   ],
 }));

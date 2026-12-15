@@ -1,11 +1,11 @@
 import React, {useState} from 'react';
-import PropTypes from 'prop-types';
 import {useTranslation} from 'react-i18next';
 import * as moonstone from '@jahia/moonstone';
 import {NAMESPACE} from '../../../ContentTypes.register';
 import {FILTER_OPERATORS, MULTI_VALUE_OPERATORS, VALUELESS_OPERATORS, valuesOf} from '../filterConstraint';
 import {operatorLabel} from './filterLabels';
 import styles from './FilterBar.module.scss';
+import type {Filter, FilterField} from '../filters.types';
 
 const {CheckboxGroup, CheckboxItem, Dropdown, Input} = moonstone;
 // DateTimeInput comes with Moonstone 2.21. Before it, a date filter takes the date input of the browser
@@ -33,12 +33,20 @@ const closeOpenMenuOnEscape = event => {
     }
 };
 
+type ChoiceListProps = {
+    field: Pick<FilterField, 'key' | 'options'>;
+    values: string[];
+    label: string;
+    searchLabel: string;
+    onChange: (values: string[]) => void;
+};
+
 /**
  * The values of a choice as checkboxes in the selector, with a search above a long list.
  * Not a Dropdown: its list opens over the footer of the selector, so a click meant for the Filter button ticks an option,
  * and the Escape that closes the list also closes the selector.
  */
-const ChoiceList = ({field, values, label, searchLabel, onChange}) => {
+const ChoiceList = ({field, values, label, searchLabel, onChange}: ChoiceListProps) => {
     const [term, setTerm] = useState('');
     const options = field.options || [];
     const hasSearch = options.length >= SEARCH_FROM;
@@ -77,22 +85,19 @@ const ChoiceList = ({field, values, label, searchLabel, onChange}) => {
     );
 };
 
-ChoiceList.propTypes = {
-    field: PropTypes.shape({
-        key: PropTypes.string.isRequired,
-        options: PropTypes.arrayOf(PropTypes.shape({value: PropTypes.string, label: PropTypes.string}))
-    }).isRequired,
-    values: PropTypes.arrayOf(PropTypes.string).isRequired,
-    label: PropTypes.string.isRequired,
-    searchLabel: PropTypes.string.isRequired,
-    onChange: PropTypes.func.isRequired
+
+type FilterSelectorProps = {
+    field: Pick<FilterField, 'key' | 'kind' | 'options'>;
+    draft: Omit<Filter, 'field'>;
+    onDraftChange: (draft: Omit<Filter, 'field'>) => void;
+    onApply: () => void;
 };
 
 /**
  * The controls of one filter: the operator, and the value control of the kind of the field.
  * It edits a draft; the bar applies the draft when the selector closes, and Enter in a value field closes it.
  */
-export const FilterSelector = ({field, draft, onDraftChange, onApply}) => {
+export const FilterSelector = ({field, draft, onDraftChange, onApply}: FilterSelectorProps) => {
     const {t, i18n} = useTranslation(NAMESPACE);
     const {operator} = draft;
     const operators = FILTER_OPERATORS[field.kind] || [];
@@ -177,16 +182,3 @@ export const FilterSelector = ({field, draft, onDraftChange, onApply}) => {
     );
 };
 
-FilterSelector.propTypes = {
-    field: PropTypes.shape({
-        key: PropTypes.string.isRequired,
-        kind: PropTypes.string.isRequired,
-        options: PropTypes.arrayOf(PropTypes.shape({value: PropTypes.string, label: PropTypes.string}))
-    }).isRequired,
-    draft: PropTypes.shape({
-        operator: PropTypes.string,
-        value: PropTypes.oneOfType([PropTypes.string, PropTypes.arrayOf(PropTypes.string)])
-    }).isRequired,
-    onDraftChange: PropTypes.func.isRequired,
-    onApply: PropTypes.func.isRequired
-};

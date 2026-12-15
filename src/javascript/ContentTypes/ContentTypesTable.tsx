@@ -1,19 +1,20 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import PropTypes from 'prop-types';
 import {useQuery} from '@apollo/client';
 import {shallowEqual, useSelector} from 'react-redux';
 import {useTranslation} from 'react-i18next';
 import {Button, ChevronDown, ChevronUp, Chip, DataTable, Loader, Lock, Pagination, SortIndicator, Thumbnail, Typography} from '@jahia/moonstone';
 import {ContextualMenu, DisplayAction, registry} from '@jahia/ui-extender';
 import {ButtonRendererNoLabel} from '@jahia/jcontent';
-import {buildRecordQuery} from './ContentTypesRecordQuery';
-import {missingTranslations} from './ContentTypesTranslations';
+import {type ContentTypesRow, buildRecordQuery} from './ContentTypesRecordQuery';
+import {missingTranslations, translatableProperties} from './ContentTypesTranslations';
 import {isLanguageField, labelForValue, languageCodeFor} from './ContentTypesFieldTypes';
 import {MIN_SEARCH_LENGTH, sanitiseTokens} from './ContentTypesSearch';
 import {WIDE_COMMON_FIELDS, columnWidthFor, commonColumnWidth} from './ContentTypesColumnWidth';
 import {siteRelativePath} from './ContentTypesPaths';
 import {isBulkSelection} from './ContentTypesSelection';
 import {ContentTypesThumbnailPreview} from './ContentTypesThumbnailPreview';
+import type {ColumnField} from './useContentTypeColumns';
+import type {Filter, NodeConstraint} from './filters/filters.types';
 import {NAMESPACE} from '../ContentTypes.register';
 import styles from './ContentTypes.module.scss';
 
@@ -110,6 +111,13 @@ const PUBLICATION_CHIPS = {
 
 const humanise = status => status.toLowerCase().replace(/_/g, ' ');
 
+type ColumnSortControlProps = {
+    label: string;
+    isSorted?: boolean;
+    direction?: 'ascending' | 'descending';
+    onToggle: () => void;
+};
+
 /**
  * A column's sort control: the arrow in its header, and only the arrow.
  *
@@ -123,7 +131,7 @@ const humanise = status => status.toLowerCase().replace(/_/g, ' ');
  * this button is the only thing that reorders anything. Two buttons, two meanings, and the arrow is
  * reachable from the keyboard - which a sort living on a non-focusable `th` never was.
  */
-const ColumnSortControl = ({label, isSorted, direction, onToggle}) => {
+const ColumnSortControl = ({label, isSorted, direction, onToggle}: ColumnSortControlProps) => {
     const classes = [styles.headerSort];
     if (!isSorted) {
         classes.push(styles.headerSortInactive);
@@ -143,12 +151,6 @@ const ColumnSortControl = ({label, isSorted, direction, onToggle}) => {
     );
 };
 
-ColumnSortControl.propTypes = {
-    label: PropTypes.string.isRequired,
-    isSorted: PropTypes.bool,
-    direction: PropTypes.oneOf(['ascending', 'descending']),
-    onToggle: PropTypes.func.isRequired
-};
 
 /**
  * The day in the cell, the moment in the tooltip.
@@ -195,6 +197,20 @@ const renderBoolean = (value, t, key) => {
     );
 };
 
+type ChipListProps = {
+    /** The labels to draw, in the order they should read. Deduplicated here. */
+    values?: string[];
+
+    /** Which kind of thing the chips hold, for the selector each one carries. */
+    selectorAttribute?: string;
+
+    /** Given a drawn label, the tooltip it should carry - or nothing for no tooltip. */
+    titleFor?: (label: string) => string | undefined;
+
+    /** How many to draw before the rest go behind the arrow. Omitted means all of them, no arrow. */
+    limit?: number;
+};
+
 /**
  * A list of labels as one chip each, the way Content Editor draws a tag field.
  *
@@ -210,7 +226,7 @@ const renderBoolean = (value, t, key) => {
  * It also settles what the joined form could not: a tag containing a comma was indistinguishable
  * from two tags.
  */
-const ChipList = ({values, selectorAttribute = 'data-sel-tag', titleFor, limit}) => {
+const ChipList = ({values, selectorAttribute = 'data-sel-tag', titleFor, limit}: ChipListProps) => {
     const {t} = useTranslation(NAMESPACE);
     const [isExpanded, setIsExpanded] = useState(false);
 
@@ -279,19 +295,6 @@ const ChipList = ({values, selectorAttribute = 'data-sel-tag', titleFor, limit})
     );
 };
 
-ChipList.propTypes = {
-    /** The labels to draw, in the order they should read. Deduplicated here. */
-    values: PropTypes.array,
-
-    /** Which kind of thing the chips hold, for the selector each one carries. */
-    selectorAttribute: PropTypes.string,
-
-    /** Given a drawn label, the tooltip it should carry - or nothing for no tooltip. */
-    titleFor: PropTypes.func,
-
-    /** How many to draw before the rest go behind the arrow. Omitted means all of them, no arrow. */
-    limit: PropTypes.number
-};
 
 /** A list of labels as one chip each, for a caller with no element of its own to render. */
 const renderChipList = (values, options = {}) => <ChipList values={values} {...options}/>;
@@ -595,6 +598,11 @@ const previewFor = node => {
  *
  * `alt` carries it too, which is what a reader who cannot see the image gets.
  */
+type ReferenceThumbProps = {
+    node: Record<string, any>;
+    preview?: {kind?: string; url?: string; largeUrl?: string};
+};
+
 /**
  * One thumbnail in a cell, and the larger preview it offers while the pointer is over it.
  *
@@ -606,7 +614,7 @@ const previewFor = node => {
  * where it sits, which is the better second look at a moving image and the one the cell is built
  * around; a second copy floating beside it would be two things happening on one gesture.
  */
-const ReferenceThumb = ({node, preview}) => {
+const ReferenceThumb = ({node, preview}: ReferenceThumbProps) => {
     const [previewAt, setPreviewAt] = useState(null);
     const isVideo = preview?.kind === 'video';
     const canPreview = Boolean(!isVideo && preview?.largeUrl);
@@ -669,10 +677,6 @@ const ReferenceThumb = ({node, preview}) => {
     );
 };
 
-ReferenceThumb.propTypes = {
-    node: PropTypes.object.isRequired,
-    preview: PropTypes.shape({kind: PropTypes.string, url: PropTypes.string, largeUrl: PropTypes.string})
-};
 
 const renderPreviews = previews => {
     const shown = previews.slice(0, MAX_CELL_ITEMS);
@@ -896,20 +900,52 @@ const emptyMessage = (t, {isSearching, typed, isFiltered}) => {
     return isSearching ? t('label.noSearchResults', {terms: typed}) : t('label.noContent');
 };
 
+// The defaults of the props, made once, so that a hook that depends on a prop sees no change.
+const NONE: never[] = [];
+const SEARCH_ONLY = (searchConstraint: NodeConstraint | null) => searchConstraint;
+const NO_ROW_CLICK = () => {};
+
+type ContentTypesTableProps = {
+    /** The path of the row the side panel is currently showing, or nothing when it is closed. */
+    previewedPath?: string;
+
+    /** Given the row that was clicked, which is what the side panel is opened on. */
+    onRowClick?: (row: ContentTypesRow) => void;
+
+    contentType: string;
+    search?: string;
+    visibleFields?: ColumnField[];
+    /** Every translatable property of the type, for the missing-translations column. Inherited ones
+     *  included, which is why it comes from the type definition rather than from the columns. */
+    translatableFields?: ReturnType<typeof translatableProperties>;
+    /** The site's languages active in edit, which the column compares. */
+    languages?: string[];
+    /** The type's text properties, each given a substring arm so a search matches inside a word. */
+    searchableTextProperties?: string[];
+    /** The filters of the list, and the function that turns them and a search constraint into one constraint. */
+    filters?: Filter[];
+    toNodeConstraint?: (searchConstraint: NodeConstraint | null) => NodeConstraint | null;
+    /** The ticked rows, held above so the toolbar can act on them. Whole rows rather than paths,
+     *  because the bar names them and reads their node type flags. */
+    selection: ContentTypesRow[];
+    onSelectionChange: (rows: ContentTypesRow[]) => void;
+};
+
 export const ContentTypesTable = ({
     contentType,
-    search,
-    visibleFields,
-    translatableFields,
-    searchableTextProperties,
-    languages,
+    search = '',
+    visibleFields = NONE,
+    translatableFields = NONE,
+    searchableTextProperties = NONE,
+    languages = NONE,
     selection,
-    filters,
-    toNodeConstraint,
+    filters = NONE,
+    toNodeConstraint = SEARCH_ONLY,
     previewedPath,
     onSelectionChange,
-    onRowClick
-}) => {
+    // Called on every row click, so it has a default rather than a guard at the call site.
+    onRowClick = NO_ROW_CLICK
+}: ContentTypesTableProps) => {
     const {t} = useTranslation(NAMESPACE);
     const {site, language, uilang} = useSelector(state => ({
         site: state.site,
@@ -920,7 +956,7 @@ export const ContentTypesTable = ({
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage, setItemsPerPage] = useState(DEFAULT_ITEMS_PER_PAGE);
     const [sortBy, setSortBy] = useState('displayName');
-    const [sortDirection, setSortDirection] = useState('ascending');
+    const [sortDirection, setSortDirection] = useState<'ascending' | 'descending'>('ascending');
 
     // Sorting is driven from the header's arrow rather than from the table - see ColumnSortControl.
     // A different column starts ascending; the same column reverses. Either way the paging goes back
@@ -1534,42 +1570,5 @@ export const ContentTypesTable = ({
     );
 };
 
-ContentTypesTable.propTypes = {
-    /** The path of the row the side panel is currently showing, or nothing when it is closed. */
-    previewedPath: PropTypes.string,
-
-    /** Given the row that was clicked, which is what the side panel is opened on. */
-    onRowClick: PropTypes.func,
-
-    contentType: PropTypes.string.isRequired,
-    search: PropTypes.string,
-    visibleFields: PropTypes.array,
-    /** Every translatable property of the type, for the missing-translations column. Inherited ones
-     *  included, which is why it comes from the type definition rather than from the columns. */
-    translatableFields: PropTypes.array,
-    /** The site's languages active in edit, which the column compares. */
-    languages: PropTypes.array,
-    /** The type's text properties, each given a substring arm so a search matches inside a word. */
-    searchableTextProperties: PropTypes.array,
-    /** The filters of the list, and the function that turns them and a search constraint into one constraint. */
-    filters: PropTypes.array,
-    toNodeConstraint: PropTypes.func,
-    /** The ticked rows, held above so the toolbar can act on them. Whole rows rather than paths,
-     *  because the bar names them and reads their node type flags. */
-    selection: PropTypes.array.isRequired,
-    onSelectionChange: PropTypes.func.isRequired
-};
-
-ContentTypesTable.defaultProps = {
-    search: '',
-    visibleFields: [],
-    translatableFields: [],
-    languages: [],
-    searchableTextProperties: [],
-    filters: [],
-    toNodeConstraint: searchConstraint => searchConstraint,
-    // Called on every row click, so it has a default rather than a guard at the call site.
-    onRowClick: () => {}
-};
 
 export default ContentTypesTable;

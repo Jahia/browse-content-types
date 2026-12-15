@@ -1,5 +1,4 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 import {useTranslation} from 'react-i18next';
 import {SearchInput, Typography} from '@jahia/moonstone';
 import {ContentTypesCreateAction} from './ContentTypesCreateAction';
@@ -8,6 +7,19 @@ import {MIN_SEARCH_LENGTH, isSearchTooShort} from './ContentTypesSearch';
 import {isBulkSelection} from './ContentTypesSelection';
 import {NAMESPACE} from '../ContentTypes.register';
 import styles from './ContentTypes.module.scss';
+import type {ContentTypesRow} from './ContentTypesRecordQuery';
+
+type ContentTypesToolBarProps = {
+    search: string;
+    /** The type being listed, which the create action creates one of. */
+    contentType: string;
+    /** That same type as the heading names it, for the create button to offer by name. */
+    contentTypeLabel: string;
+    onSearchChange: (search: string) => void;
+    /** The ticked rows. Empty means nothing is selected, and the browse controls hold the line. */
+    selection: ContentTypesRow[];
+    onClearSelection: () => void;
+};
 
 /**
  * The left-hand side of the header's toolbar: what you do to the list you are looking at.
@@ -36,7 +48,7 @@ export const ContentTypesToolBar = ({
     contentTypeLabel,
     selection,
     onClearSelection
-}) => {
+}: ContentTypesToolBarProps) => {
     const {t} = useTranslation(NAMESPACE);
 
     return (
@@ -78,16 +90,5 @@ export const ContentTypesToolBar = ({
     );
 };
 
-ContentTypesToolBar.propTypes = {
-    search: PropTypes.string.isRequired,
-    /** The type being listed, which the create action creates one of. */
-    contentType: PropTypes.string.isRequired,
-    /** That same type as the heading names it, for the create button to offer by name. */
-    contentTypeLabel: PropTypes.string.isRequired,
-    onSearchChange: PropTypes.func.isRequired,
-    /** The ticked rows. Empty means nothing is selected, and the browse controls hold the line. */
-    selection: PropTypes.array.isRequired,
-    onClearSelection: PropTypes.func.isRequired
-};
 
 export default ContentTypesToolBar;

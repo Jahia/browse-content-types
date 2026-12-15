@@ -16,6 +16,9 @@ import {translationAlias, translationRelPath} from './ContentTypesTranslations';
  * visible are added to the query.
  */
 
+/** A record as the record query fetched it. Its fields beyond the path depend on the visible columns. */
+export type ContentTypesRow = {path: string} & Record<string, any>;
+
 /**
  * Fetched on every node regardless of which columns are visible.
  *

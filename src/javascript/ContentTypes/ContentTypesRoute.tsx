@@ -15,6 +15,7 @@ import {DEFAULT_FILTER_FIELDS, useContentTypeFilters} from './filters/useContent
 import {useRevealFilteredColumns} from './filters/useRevealFilteredColumns';
 import {NAMESPACE} from '../ContentTypes.register';
 import styles from './ContentTypes.module.scss';
+import type {ContentTypesRow} from './ContentTypesRecordQuery';
 
 /**
  * The main pane: names the selected content type, then lists its records.
@@ -67,7 +68,7 @@ export const ContentTypesRoute = () => {
     // selection is here for the same reason - the table's checkboxes fill it, the toolbar acts on
     // it.
     const columns = useContentTypeColumns(contentType);
-    const [selection, setSelection] = useState([]);
+    const [selection, setSelection] = useState<ContentTypesRow[]>([]);
 
     // Kept in the jContent URL, so a filtered list is a link and the back button removes the last change
     const filters = useContentTypeFilters(columns);
@@ -84,7 +85,7 @@ export const ContentTypesRoute = () => {
      * the record, not the path, and this module's rows are the only place it exists: jContent
      * resolves the same way, against the rows its own layout is drawing.
      */
-    const [previewNode, setPreviewNode] = useState(null);
+    const [previewNode, setPreviewNode] = useState<ContentTypesRow | null>(null);
 
     // Closed from inside the panel, or by anything else that writes to that store. Clearing the
     // node here is what takes the panel off screen, the render below asking for both.
@@ -210,7 +211,6 @@ export const ContentTypesRoute = () => {
                             contentType={contentType}
                             search={search}
                             visibleFields={columns.visibleFields}
-                            availableFields={columns.availableFields}
                             selection={selection}
                             translatableFields={columns.translatableFields}
                             languages={columns.languages}
