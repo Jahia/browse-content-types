@@ -1,4 +1,4 @@
-import gql from 'graphql-tag';
+import {graphql} from 'gql.tada';
 
 /**
  * Every content type a site can hold, with whether Jahia considers it editorial.
@@ -8,7 +8,7 @@ import gql from 'graphql-tag';
  * - and an administrator has to be able to list them. The editorial flag is what the accordion
  * falls back to when nobody has chosen, and what the settings screen marks each type with.
  */
-export const GET_SITE_CONTENT_TYPES = gql`
+export const GET_SITE_CONTENT_TYPES = graphql(`
     query getSiteContentTypes($siteKey: String!, $language: String!) {
         jcr {
             nodeTypes(filter: {
@@ -26,7 +26,7 @@ export const GET_SITE_CONTENT_TYPES = gql`
             }
         }
     }
-`;
+`);
 
 /**
  * A content type's own fields, for the columns picker.
@@ -36,7 +36,7 @@ export const GET_SITE_CONTENT_TYPES = gql`
  * its own fields. Everything else on that list - jcr:created and the rest - is common to every
  * node and is offered from a fixed catalog instead, not from here.
  */
-export const GET_CONTENT_TYPE_FIELDS = gql`
+export const GET_CONTENT_TYPE_FIELDS = graphql(`
     query getContentTypeFields($type: String!, $language: String!) {
         jcr {
             nodeTypeByName(name: $type) {
@@ -73,7 +73,7 @@ export const GET_CONTENT_TYPE_FIELDS = gql`
             }
         }
     }
-`;
+`);
 
 /**
  * What Content Editor's own form says about a type's fields: what a stored value is called, and
@@ -103,7 +103,7 @@ export const GET_CONTENT_TYPE_FIELDS = gql`
  * unselectable as a column. See notSelectableReasonFor. Asking for it here is free; asking the form
  * a second time for it alone would not be.
  */
-export const GET_CONTENT_TYPE_FORM_FIELDS = gql`
+export const GET_CONTENT_TYPE_FORM_FIELDS = graphql(`
     query getContentTypeFormFields($type: String!, $language: String!, $path: String!) {
         forms {
             createForm(primaryNodeType: $type, uiLocale: $language, locale: $language, uuidOrPath: $path) {
@@ -125,7 +125,7 @@ export const GET_CONTENT_TYPE_FORM_FIELDS = gql`
             }
         }
     }
-`;
+`);
 
 /**
  * Category labels for the content types, as Jahia groups them.
@@ -135,7 +135,7 @@ export const GET_CONTENT_TYPE_FORM_FIELDS = gql`
  * and never appears here. The complete list comes from GET_SITE_CONTENT_TYPES, and whatever this
  * tree does not account for is grouped as uncategorised.
  */
-export const GET_CONTENT_TYPE_TREE = gql`
+export const GET_CONTENT_TYPE_TREE = graphql(`
     query getContentTypeTree($path: String!, $uilang: String!) {
         forms {
             contentTypesAsTree(
@@ -153,7 +153,7 @@ export const GET_CONTENT_TYPE_TREE = gql`
             }
         }
     }
-`;
+`);
 
 /**
  * The types an administrator chose to list, or nothing when the choice was never made.
@@ -162,7 +162,7 @@ export const GET_CONTENT_TYPE_TREE = gql`
  * and the mutation still needs write access to the site node, which is what actually stops an
  * editor from changing a site wide setting.
  */
-export const GET_LISTED_TYPES = gql`
+export const GET_LISTED_TYPES = graphql(`
     query getListedTypes($sitePath: String!) {
         jcr(workspace: EDIT) {
             nodeByPath(path: $sitePath) {
@@ -174,7 +174,7 @@ export const GET_LISTED_TYPES = gql`
             }
         }
     }
-`;
+`);
 
 /**
  * Stores the choice on the site node.
@@ -183,7 +183,7 @@ export const GET_LISTED_TYPES = gql`
  * adding it again is harmless. Saving an empty list clears the choice, which reads as "list
  * everything" rather than "list nothing".
  */
-export const SET_LISTED_TYPES = gql`
+export const SET_LISTED_TYPES = graphql(`
     mutation setListedTypes($sitePath: String!, $types: [String]!) {
         jcr {
             mutateNode(pathOrId: $sitePath) {
@@ -194,7 +194,7 @@ export const SET_LISTED_TYPES = gql`
             }
         }
     }
-`;
+`);
 
 /**
  * The languages a site has switched on, for the missing-translations column.
@@ -203,7 +203,7 @@ export const SET_LISTED_TYPES = gql`
  * anybody is expected to have translated into, and counting it would flag every record on the site.
  * Ordered as the site orders them, so the column reads in the same order everywhere.
  */
-export const GET_SITE_LANGUAGES = gql`
+export const GET_SITE_LANGUAGES = graphql(`
     query getSiteLanguages($sitePath: String!) {
         jcr {
             nodeByPath(path: $sitePath) {
@@ -222,7 +222,7 @@ export const GET_SITE_LANGUAGES = gql`
             }
         }
     }
-`;
+`);
 
 /**
  * Which types may be created at a given path, as Content Editor itself resolves it.
@@ -236,7 +236,7 @@ export const GET_SITE_LANGUAGES = gql`
  * Content Editor and this query is asked separately from the call that uses its answer; the two
  * would drift apart the moment one of them changed.
  */
-export const GET_CREATABLE_TYPES = gql`
+export const GET_CREATABLE_TYPES = graphql(`
     query getCreatableTypes(
         $nodeTypes: [String],
         $includeSubTypes: Boolean,
@@ -259,7 +259,7 @@ export const GET_CREATABLE_TYPES = gql`
             }
         }
     }
-`;
+`);
 
 /**
  * Whether a type's folder is already there.
@@ -280,7 +280,7 @@ export const GET_CREATABLE_TYPES = gql`
  * and a type held by two kinds will show both within a handful of rows. Reading every record of the
  * type to answer that would be a page of hundreds for one distinct value.
  */
-export const GET_TYPE_PARENTS = gql`
+export const GET_TYPE_PARENTS = graphql(`
     query getTypeParents($sitePath: String!, $type: String!, $language: String!) {
         jcr(workspace: EDIT) {
             nodesByCriteria(criteria: {language: $language, nodeType: $type, paths: [$sitePath]}, offset: 0, limit: 50) {
@@ -298,7 +298,7 @@ export const GET_TYPE_PARENTS = gql`
             }
         }
     }
-`;
+`);
 
 /**
  * Every node of one type in the site, as the containers a record could be filed into.
@@ -315,7 +315,7 @@ export const GET_TYPE_PARENTS = gql`
  * one. A subtype is matched too, so a family of container types with a common supertype is already
  * covered by its supertype.
  */
-export const GET_NODES_OF_TYPES = gql`
+export const GET_NODES_OF_TYPES = graphql(`
     query getNodesOfTypes($sitePath: String!, $type: String!, $language: String!) {
         jcr(workspace: EDIT) {
             nodesByCriteria(criteria: {language: $language, nodeType: $type, paths: [$sitePath]}, offset: 0, limit: 200) {
@@ -329,9 +329,9 @@ export const GET_NODES_OF_TYPES = gql`
             }
         }
     }
-`;
+`);
 
-export const GET_CONTENT_FOLDER = gql`
+export const GET_CONTENT_FOLDER = graphql(`
     query getContentFolder($path: String!) {
         jcr(workspace: EDIT) {
             nodeByPath(path: $path) {
@@ -340,7 +340,7 @@ export const GET_CONTENT_FOLDER = gql`
             }
         }
     }
-`;
+`);
 
 /**
  * The folder a type's records live in, created on the first record of that type.
@@ -348,7 +348,7 @@ export const GET_CONTENT_FOLDER = gql`
  * Name and primary type only. The tasks container is created the same way, and a folder that carries
  * nothing but its name has nothing in it to keep in step with the type it was named after.
  */
-export const CREATE_CONTENT_FOLDER = gql`
+export const CREATE_CONTENT_FOLDER = graphql(`
     mutation createContentFolder($parentPath: String!, $name: String!) {
         jcr(workspace: EDIT) {
             addNode(parentPathOrId: $parentPath, name: $name, primaryNodeType: "jnt:contentFolder") {
@@ -356,4 +356,4 @@ export const CREATE_CONTENT_FOLDER = gql`
             }
         }
     }
-`;
+`);

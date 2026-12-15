@@ -2,6 +2,7 @@
 checks:
   - yarn lint
   - yarn test
+  - yarn gql:check
   - yarn format:check
 ---
 
