@@ -8,3 +8,6 @@ yarn-error.log
 /src/main/resources/javascript/apps
 .vscode
 .__*
+
+# The output of gql.tada, which yarn gql:generate writes
+src/javascript/graphql-env.d.ts

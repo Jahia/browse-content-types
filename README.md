@@ -72,6 +72,7 @@ yarn watch                 # rebuild on change
 yarn test                  # vitest, jsdom
 yarn tdd                   # vitest, in watch mode
 yarn typecheck             # tsc, strict: a count of errors to bring down, not a gate
+yarn gql:check             # the queries against schema.graphql; yarn build runs it too
 yarn lint                  # oxlint, with the rules of Jahia/jahia-dev; must be clean
 yarn lint:fix
 yarn format:check          # dprint, on the files the branch adds to origin/main
@@ -102,6 +103,7 @@ JAHIA_URL=http://localhost:8080 SUPER_USER_PASSWORD=root1234 yarn e2e:ci
 | `src/javascript/ContentTypes.register.ts` | loads translations, then registers accordion, settings and action overrides |
 | `src/javascript/ContentTypes/*.tsx` | the components — route, table, tree, pickers, toolbar |
 | `src/javascript/ContentTypes/*.ts` | the rules, free of React and Apollo, each with a `.spec.ts` |
+| `schema.graphql` | the GraphQL schema that types the queries of `ContentTypes.gql.ts`, introspected from Jahia 8.2.3.7 with app-shell 4.0.0 and jContent 3.7.1 |
 | `src/main/resources/META-INF/definitions.cnd` | the `ct:` node types |
 | `src/main/import/` | permissions and roles |
 

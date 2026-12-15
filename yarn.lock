@@ -2,6 +2,19 @@
 # yarn lockfile v1
 
 
+"@0no-co/graphql.web@^1.3.1", "@0no-co/graphql.web@^1.3.2":
+  version "1.3.4"
+  resolved "https://registry.yarnpkg.com/@0no-co/graphql.web/-/graphql.web-1.3.4.tgz#ab0f1094f5f56f6344fb231f7c1dc9d79c554b76"
+  integrity sha512-imSwulOeDQodRy/olQmVEo2PiY6ntjkZ9eiGdw6lMYylh/tay9b7MusyJBmEnkL8GiKRKr6ltr+D42mY5bd8Bg==
+
+"@0no-co/graphqlsp@^1.17.3":
+  version "1.19.0"
+  resolved "https://registry.yarnpkg.com/@0no-co/graphqlsp/-/graphqlsp-1.19.0.tgz#37ea37a8b78a59aa122b4fc15b36710c7cd6f60f"
+  integrity sha512-O/NnwSzxUANS2uw9E5BER5SSlns9ogREhn/bIKnDshIzjqyFj+42PpUd6ZomgXLwDdDjbx7o8SueIETkbhCKNg==
+  dependencies:
+    "@gql.tada/internal" "^1.2.1"
+    graphql "^15.5.0 || ^16.0.0 || ^17.0.0"
+
 "@adobe/css-tools@^4.4.0":
   version "4.5.0"
   resolved "https://registry.yarnpkg.com/@adobe/css-tools/-/css-tools-4.5.0.tgz#b5b71a25a4d16afa2482592ddfa62fccc60bc7d1"
@@ -190,6 +203,23 @@
   version "0.2.12"
   resolved "https://registry.yarnpkg.com/@floating-ui/utils/-/utils-0.2.12.tgz#afefe785949f16ac4cdd1e695935a321572dd56a"
   integrity sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==
+
+"@gql.tada/cli-utils@1.9.6":
+  version "1.9.6"
+  resolved "https://registry.yarnpkg.com/@gql.tada/cli-utils/-/cli-utils-1.9.6.tgz#da664ba373698233255086479f3b0061c75ad260"
+  integrity sha512-kCtYP36vQbeMJgHtp8baoZTXUObuq6GPu+eHPoS05u2J9pmnfETEicorEQpOJxB1klqQRC+4JA/8TZVMeCA9rQ==
+  dependencies:
+    "@0no-co/graphqlsp" "^1.17.3"
+    "@gql.tada/internal" "1.3.0"
+    graphql "^15.5.0 || ^16.0.0 || ^17.0.0"
+
+"@gql.tada/internal@1.3.0", "@gql.tada/internal@^1.2.1":
+  version "1.3.0"
+  resolved "https://registry.yarnpkg.com/@gql.tada/internal/-/internal-1.3.0.tgz#e6c1ff8ca532c67ef536e236036477a307b1980a"
+  integrity sha512-PDxUsI+EVBZlD1orBYuyQ9aDDOB0InQSskATFTfloVID4+BMTvk1HLOW/X12sOftR3rw+0XSdt3uVT7A756Jvg==
+  dependencies:
+    "@0no-co/graphql.web" "^1.3.1"
+    jsonc-parser "^3.3.1"
 
 "@graphql-typed-document-node/core@^3.1.1":
   version "3.2.0"
@@ -876,12 +906,27 @@ fsevents@~2.3.3:
   resolved "https://registry.yarnpkg.com/fsevents/-/fsevents-2.3.3.tgz#cac6407785d03675a2a5e1a5305c697b347d90d6"
   integrity sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==
 
+gql.tada@^1.11.6:
+  version "1.11.6"
+  resolved "https://registry.yarnpkg.com/gql.tada/-/gql.tada-1.11.6.tgz#f4fbebd2a131fcc7087709b2d1854eee1160d460"
+  integrity sha512-MEYdfHwkO7wrFwDQhV925ESNGwSuMaOYmM471AlJORGt7Zu0/ytbquVq9pbn16RpH1LUjinhYInhju2ItJQd4g==
+  dependencies:
+    "@0no-co/graphql.web" "^1.3.2"
+    "@0no-co/graphqlsp" "^1.17.3"
+    "@gql.tada/cli-utils" "1.9.6"
+    "@gql.tada/internal" "1.3.0"
+
 graphql-tag@^2.12.6:
   version "2.12.7"
   resolved "https://registry.yarnpkg.com/graphql-tag/-/graphql-tag-2.12.7.tgz#4c82de0af91679b1940f149819fc8351801ed130"
   integrity sha512-xnE/NFzy+0eIesvAsREJZ284zTl/wYuBAvpsFSDhRGRdRHdnE90M21Q3xAWyYInb0J756c6x0pIQ62+vtvOs1Q==
   dependencies:
     tslib "^2.1.0"
+
+"graphql@^15.5.0 || ^16.0.0 || ^17.0.0":
+  version "17.1.0"
+  resolved "https://registry.yarnpkg.com/graphql/-/graphql-17.1.0.tgz#8ae1d3ad214fd99d59cb7a67b9c96419701191c8"
+  integrity sha512-JKCOa7rSQNrket/JFhuua86hljUO+IIpyUHfKxlKD6FEfbrLX8jc1FDrA0KPKI+s8OspBCF/5npYccAICHXPpQ==
 
 graphql@^16.10.0:
   version "16.14.2"
@@ -1000,6 +1045,11 @@ jsdom@^31.3.0:
     whatwg-mimetype "^5.0.0"
     whatwg-url "^17.3.2"
     xml-name-validator "^5.0.0"
+
+jsonc-parser@^3.3.1:
+  version "3.3.1"
+  resolved "https://registry.yarnpkg.com/jsonc-parser/-/jsonc-parser-3.3.1.tgz#f2a524b4f7fd11e3d791e559977ad60b98b798b4"
+  integrity sha512-HUgH65KyejrUFPvHFPbqOY0rsFip3Bo5wb4ngvdi1EpCYWUQDC5V+Y7mZws+DLkr4M//zQJoanu1SP+87Dv1oQ==
 
 lightningcss-android-arm64@1.33.0:
   version "1.33.0"

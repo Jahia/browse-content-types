@@ -5,12 +5,14 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build": "vite build",
+    "build": "yarn gql:check && vite build",
     "build:dev": "vite build --mode development",
     "watch": "vite build --watch",
     "test": "vitest run",
     "tdd": "vitest",
-    "typecheck": "tsc",
+    "gql:generate": "gql.tada generate-output",
+    "gql:check": "gql.tada check",
+    "typecheck": "yarn gql:generate && tsc",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "format:check": "git diff --name-only --diff-filter=A -z \"${BASE_REF:-origin/main}...HEAD\" | xargs -0 -r dprint check --allow-no-files"
@@ -32,8 +34,7 @@
     "@apollo/client": "^3.14.0",
     "@floating-ui/react": "^0.27.20",
     "@jahia/moonstone": "^2.20.3",
-    "graphql": "^16.10.0",
-    "graphql-tag": "^2.12.6"
+    "graphql": "^16.10.0"
   },
   "devDependencies": {
     "@jahia/ui-extender": "2.0.0",
@@ -45,6 +46,7 @@
     "@types/react-dom": "~18.3",
     "clsx": "^2.1.1",
     "dprint": "^0.67.1",
+    "gql.tada": "^1.11.6",
     "i18next": "23.16.8",
     "jsdom": "^31.3.0",
     "oxlint": "^1.98.0",

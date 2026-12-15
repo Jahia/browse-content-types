@@ -10,7 +10,14 @@
     "skipLibCheck": true,
     "allowImportingTsExtensions": true,
     "noUncheckedSideEffectImports": true,
-    "types": ["vite/client"]
+    "types": ["vite/client"],
+    "plugins": [
+      {
+        "name": "gql.tada/ts-plugin",
+        "schema": "./schema.graphql",
+        "tadaOutputLocation": "./src/javascript/graphql-env.d.ts"
+      }
+    ]
   },
   "include": ["src/javascript", "vitest.setup.ts"]
 }
