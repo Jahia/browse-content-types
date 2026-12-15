@@ -1,6 +1,7 @@
+import {describe, expect, it, vi} from 'vitest';
 import {activeFieldKeys, columnKeyOfField} from './useRevealFilteredColumns';
 
-jest.mock('@jahia/jcontent', () => ({}), {virtual: true});
+vi.mock('@jahia/jcontent', () => ({}));
 
 describe('columnKeyOfField', () => {
     it('gives the column of a property of the type', () => {

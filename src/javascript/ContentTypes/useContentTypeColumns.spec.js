@@ -1,8 +1,10 @@
+import {describe, expect, it, vi} from 'vitest';
+
 // `useContentTypeColumns` reaches ContentTypes.register for one constant, and that file pulls in
 // the route and with it `@jahia/jcontent` - a module-federation remote that exists only inside a
-// running jContent. Mocked virtually so the two rules below can be tested as the plain decisions
+// running jContent. Mocked so the two rules below can be tested as the plain decisions
 // they are, without standing a whole application up.
-jest.mock('@jahia/jcontent', () => ({}), {virtual: true});
+vi.mock('@jahia/jcontent', () => ({}));
 
 import {TEXT_SEARCH_TYPES, isTypeOwnProperty} from './useContentTypeColumns';
 

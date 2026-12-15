@@ -1,7 +1,8 @@
+import {describe, expect, it, vi} from 'vitest';
 import {NAME_FIELD_KEY, groupFields, withNameField} from './useContentTypeFilters';
 
-jest.mock('@jahia/ui-extender', () => ({registry: {get: jest.fn()}}));
-jest.mock('@jahia/jcontent', () => ({}), {virtual: true});
+vi.mock('@jahia/ui-extender', () => ({registry: {get: vi.fn()}}));
+vi.mock('@jahia/jcontent', () => ({}));
 
 const fields = [
     {key: 'std:systemName', label: 'System name', kind: 'text', property: 'j:nodename', looseSeparators: true},

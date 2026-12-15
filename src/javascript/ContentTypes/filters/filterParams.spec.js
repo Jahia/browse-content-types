@@ -1,3 +1,4 @@
+import {describe, expect, it} from 'vitest';
 import {cleanFilter, readFilters, setFilterIn, withFilters} from './filterParams';
 
 const lastModified = {field: 'std:lastModified', operator: 'after', value: '2026-11-01'};

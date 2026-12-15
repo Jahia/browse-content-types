@@ -1,3 +1,4 @@
+import {describe, expect, it} from 'vitest';
 import {BULK_SELECTION_FROM, isBulkSelection} from './ContentTypesSelection';
 
 /** Rows as the table holds them: whole records, not just their paths. */

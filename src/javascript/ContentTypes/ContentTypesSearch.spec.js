@@ -1,3 +1,4 @@
+import {describe, expect, it} from 'vitest';
 import {MIN_SEARCH_LENGTH, isSearchTooShort, sanitiseTokens} from './ContentTypesSearch';
 
 /**
