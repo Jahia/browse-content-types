@@ -12,7 +12,8 @@
     "tdd": "vitest",
     "typecheck": "tsc",
     "lint": "oxlint",
-    "lint:fix": "oxlint --fix"
+    "lint:fix": "oxlint --fix",
+    "format:check": "git diff --name-only --diff-filter=A -z \"${BASE_REF:-origin/main}...HEAD\" | xargs -0 -r dprint check --allow-no-files"
   },
   "jahia": {
     "remotes": {
@@ -43,6 +44,7 @@
     "@types/react": "~18.3",
     "@types/react-dom": "~18.3",
     "clsx": "^2.1.1",
+    "dprint": "^0.67.1",
     "i18next": "23.16.8",
     "jsdom": "^31.3.0",
     "oxlint": "^1.98.0",

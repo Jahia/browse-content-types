@@ -74,10 +74,12 @@ yarn tdd                   # vitest, in watch mode
 yarn typecheck             # tsc, strict: a count of errors to bring down, not a gate
 yarn lint                  # oxlint, with the rules of Jahia/jahia-dev; must be clean
 yarn lint:fix
+yarn format:check          # dprint, on the files the branch adds to origin/main
 ```
 
-`yarn lint`, `yarn test` and `yarn build` all run in CI on every push and pull request —
-see [`.github/workflows/build.yml`](.github/workflows/build.yml).
+`yarn lint`, `yarn test` and `yarn build` all run in CI on every push and pull request, and
+`yarn format:check` on every pull request — see [`.github/workflows/build.yml`](.github/workflows/build.yml).
+dprint formats a file that a change adds, and an untouched file keeps its format.
 
 ### End-to-end tests
 
